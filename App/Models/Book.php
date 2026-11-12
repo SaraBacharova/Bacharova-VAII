@@ -9,11 +9,11 @@ use Framework\Core\Model;
  */
 class Book extends Model
 {
-    protected static ?array $fillable = ['title', 'author', 'description'];
+    protected static ?array $fillable = ['title', 'authorId', 'description'];
 
     protected ?int $id = null;
     protected ?string $title = null;
-    protected ?string $author = null;
+    protected ?int $authorId = null;
     protected ?int $year = null;
     protected ?int $pages = null;
     protected ?string $description = null;
@@ -33,14 +33,20 @@ class Book extends Model
         $this->title = $title;
     }
 
-    public function getAuthor(): ?string
+    public function getAuthorId(): ?int
     {
-        return $this->author;
+        return $this->authorId;
     }
 
-    public function setAuthor(string $author): void
+    public function setAuthorId(?int $authorId): void
     {
-        $this->author = $author;
+        $this->authorId = $authorId;
+    }
+
+    /** Vráti autora tejto knihy (načíta ho z tabuľky authors) alebo null. */
+    public function getAuthor(): ?Author
+    {
+        return $this->authorId === null ? null : Author::getOne($this->authorId);
     }
 
     public function getYear(): ?int

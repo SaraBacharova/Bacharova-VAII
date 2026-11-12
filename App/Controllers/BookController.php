@@ -2,6 +2,7 @@
 
 namespace App\Controllers;
 
+use App\Models\Author;
 use App\Models\Book;
 use Framework\Core\BaseController;
 use Framework\Http\HttpException;
@@ -22,14 +23,14 @@ class BookController extends BaseController
     /** Prázdny formulár pre novú knihu. */
     public function add(Request $request): Response
     {
-        return $this->html(['book' => new Book(), 'errors' => []], 'form');
+        return $this->html($this->formData(new Book(), []), 'form');
     }
 
     /** Formulár predvyplnený údajmi existujúcej knihy. */
     public function edit(Request $request): Response
     {
         $book = $this->getBookOr404((int)$request->value('id'));
-        return $this->html(['book' => $book, 'errors' => []], 'form');
+        return $this->html($this->formData($book, []), 'form');
     }
 
     /** Uloženie knihy z formulára (Create aj Update). */
@@ -44,18 +45,19 @@ class BookController extends BaseController
         $book = $id > 0 ? $this->getBookOr404($id) : new Book();
 
         $book->setTitle(trim((string)$request->post('title')));
-        $book->setAuthor(trim((string)$request->post('author')));
         $book->setDescription(trim((string)$request->post('description')));
 
         // čísla nastavujeme až po kontrole, aby sa do ?int nedostal text
+        $authorId = filter_var($request->post('authorId'), FILTER_VALIDATE_INT);
         $year = filter_var($request->post('year'), FILTER_VALIDATE_INT);
         $pages = filter_var($request->post('pages'), FILTER_VALIDATE_INT);
+        $book->setAuthorId($authorId === false ? null : $authorId);
         $book->setYear($year === false ? null : $year);
         $book->setPages($pages === false ? null : $pages);
 
         $errors = $this->validate($book);
         if (count($errors) > 0) {
-            return $this->html(['book' => $book, 'errors' => $errors], 'form');
+            return $this->html($this->formData($book, $errors), 'form');
         }
 
         $book->save();
@@ -72,6 +74,16 @@ class BookController extends BaseController
         $book = $this->getBookOr404((int)$request->post('id'));
         $book->delete();
         return $this->redirect($this->url('book.index'));
+    }
+
+    /** Dáta pre formulár: kniha, chyby a zoznam autorov do výberu. */
+    private function formData(Book $book, array $errors): array
+    {
+        return [
+            'book' => $book,
+            'errors' => $errors,
+            'authors' => Author::getAll(orderBy: '`name`'),
+        ];
     }
 
     private function getBookOr404(int $id): Book
@@ -91,10 +103,8 @@ class BookController extends BaseController
         } elseif (mb_strlen($book->getTitle()) > 200) {
             $errors[] = 'Názov knihy môže mať najviac 200 znakov.';
         }
-        if ($book->getAuthor() === '') {
-            $errors[] = 'Autor nesmie byť prázdny.';
-        } elseif (mb_strlen($book->getAuthor()) > 150) {
-            $errors[] = 'Meno autora môže mať najviac 150 znakov.';
+        if ($book->getAuthorId() === null || Author::getOne($book->getAuthorId()) === null) {
+            $errors[] = 'Vyber autora zo zoznamu.';
         }
         if ($book->getYear() === null || $book->getYear() < 1 || $book->getYear() > (int)date('Y')) {
             $errors[] = 'Rok vydania musí byť celé číslo od 1 do ' . date('Y') . '.';

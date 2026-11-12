@@ -130,7 +130,13 @@ footer p {
     font-size: 14px;
     cursor: pointer;
 }
-
+/*
+.btn-grey {
+    border-color: #999;
+    background: #e6e6e6;
+    color: #444;
+}
+*/
 .table-wrap {
     overflow-x: auto;
 }
