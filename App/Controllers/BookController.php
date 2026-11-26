@@ -14,10 +14,45 @@ use Framework\Http\Responses\Response;
  */
 class BookController extends BaseController
 {
-    /** Zoznam všetkých kníh (Read). */
+    /** Povolené spôsoby triedenia: kľúč z formulára => ORDER BY (pevný zoznam, nie vstup od používateľa). */
+    private const SORT_OPTIONS = [
+        'newest' => '`id` desc',
+        'title' => '`title`',
+        'year' => '`year` desc',
+        'pages' => '`pages` desc',
+    ];
+
+    /** Zoznam kníh (Read), po načítaní stránky s prípadným filtrom z adresy. */
     public function index(Request $request): Response
     {
-        return $this->html(['books' => Book::getAll(orderBy: '`id` desc')]);
+        return $this->html([
+            'books' => $this->findBooks($request),
+            'authors' => Author::getAll(orderBy: '`name`'),
+            'filters' => $this->readFilters($request),
+        ]);
+    }
+
+    /** AJAX: vráti JSON so zoznamom kníh podľa filtra (q, authorId, sort). */
+    public function search(Request $request): Response
+    {
+        $authorNames = [];
+        foreach (Author::getAll() as $author) {
+            $authorNames[$author->getId()] = $author->getName();
+        }
+
+        $result = [];
+        foreach ($this->findBooks($request) as $book) {
+            $result[] = [
+                'id' => $book->getId(),
+                'title' => $book->getTitle(),
+                'author' => $authorNames[$book->getAuthorId()] ?? '',
+                'year' => $book->getYear(),
+                'pages' => $book->getPages(),
+                'description' => $book->getDescription(),
+                'editUrl' => $this->url('book.edit', ['id' => $book->getId()]),
+            ];
+        }
+        return $this->json($result);
     }
 
     /** Prázdny formulár pre novú knihu. */
@@ -74,6 +109,42 @@ class BookController extends BaseController
         $book = $this->getBookOr404((int)$request->post('id'));
         $book->delete();
         return $this->redirect($this->url('book.index'));
+    }
+
+    /** Prečíta a overí hodnoty filtra z adresy. */
+    private function readFilters(Request $request): array
+    {
+        $q = $request->get('q');
+        $sort = $request->get('sort');
+        return [
+            'q' => is_string($q) ? trim($q) : '',
+            'authorId' => (int)$request->get('authorId'), // 0 = všetci autori
+            'sort' => is_string($sort) && isset(self::SORT_OPTIONS[$sort]) ? $sort : 'newest',
+        ];
+    }
+
+    /** Nájde knihy podľa filtra (prepared statement, triedenie len z pevného zoznamu). */
+    private function findBooks(Request $request): array
+    {
+        $filters = $this->readFilters($request);
+        $where = [];
+        $params = [];
+
+        if ($filters['q'] !== '') {
+            $where[] = '(`title` LIKE ? OR `authorId` IN (SELECT `id` FROM `authors` WHERE `name` LIKE ?))';
+            $params[] = '%' . $filters['q'] . '%';
+            $params[] = '%' . $filters['q'] . '%';
+        }
+        if ($filters['authorId'] > 0) {
+            $where[] = '`authorId` = ?';
+            $params[] = $filters['authorId'];
+        }
+
+        return Book::getAll(
+            count($where) > 0 ? implode(' AND ', $where) : null,
+            $params,
+            self::SORT_OPTIONS[$filters['sort']]
+        );
     }
 
     /** Dáta pre formulár: kniha, chyby a zoznam autorov do výberu. */

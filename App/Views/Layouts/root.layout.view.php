@@ -25,8 +25,9 @@
         <a href="<?= $link->url('book.index') ?>">Katalóg</a>
     </nav>
 
-    <form class="search" action="#">
-        <input type="search" placeholder="Vyhľadávanie" aria-label="Vyhľadávanie">
+    <form class="search" action="?" method="get">
+        <input type="hidden" name="c" value="book">
+        <input type="search" name="q" placeholder="Vyhľadávanie" aria-label="Vyhľadávanie">
         <button type="submit">Hľadať</button>
     </form>
 
@@ -40,5 +41,6 @@
 <footer>
     <p>© Čitateľský denník</p>
 </footer>
+<script src="<?= $link->asset('js/catalog.js') ?>"></script>
 </body>
 </html>

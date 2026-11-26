@@ -197,6 +197,18 @@ td.actions form {
     margin-top: 10px;
 }
 
+.filter-form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 16px;
+}
+
+.filter-form input,
+.filter-form select {
+    padding: 6px;
+    font-size: 16px;
+}
 
 /* 651 až 900 px: karta v mriežke, ovládacie prvky pod sebou */
 @media (max-width: 900px) {
