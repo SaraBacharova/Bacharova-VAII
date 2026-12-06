@@ -128,7 +128,7 @@ Rozširujúce funkcie
 - profil používateľa s avatarom a zmenou hesla,
 - tmavý režim.
 
-## Testovacie účty 
+## Testovacie účty
 | Rola | E-mail | Heslo |
 |------|--------|-------|
 | Čitateľ | citatel@test.sk | Citatel123 |
