@@ -127,3 +127,10 @@ Rozširujúce funkcie
 - grafy v štatistike (podľa žánrov a mesiacov),
 - profil používateľa s avatarom a zmenou hesla,
 - tmavý režim.
+
+## Testovacie účty
+| Rola | E-mail | Heslo |
+|------|--------|-------|
+| Čitateľ | citatel@test.sk | Citatel123 |
+| Moderátor | moderator@test.sk | Moderator123 |
+| Admin | admin@test.sk | Admin12345 |
