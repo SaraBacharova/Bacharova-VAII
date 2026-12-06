@@ -29,12 +29,34 @@ header h2 {
 
 .search {
     flex: 1;
+    position: relative;
     display: flex;
-    gap: 8px;
 }
 
 .search input {
     flex: 1;
+    width: 100%;
+    box-sizing: border-box;
+    font-size: 1.1rem;
+    padding: 6px 48px 6px 12px;
+}
+
+/* natívny krížik v poli by sa prekrýval s lupou */
+.search input::-webkit-search-cancel-button {
+    display: none;
+}
+
+.search button {
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    padding: 4px;
+    border: none;
+    background: none;
+    color: #441861;
+    cursor: pointer;
 }
 
 main {
@@ -269,6 +291,10 @@ td.actions form {
         flex-basis: 100%;
     }
 
+    .search input {
+        font-size: 0.9rem;
+    }
+
     header nav {
         order: 2;
     }
@@ -312,3 +338,13 @@ td.actions form {
         justify-self: auto;
     }
 }
+
+.login { display: flex; align-items: center; gap: 16px; }
+.user-menu { position: relative; }
+.user-menu summary { color: white; cursor: pointer; }
+.user-menu-list {
+    position: absolute; right: 0; top: 100%; margin-top: 8px; min-width: 180px;
+    display: flex; flex-direction: column; background: #fff; border: 1px solid #441861;
+}
+.user-menu-list a { padding: 10px 14px; color: #441861; }
+.user-menu-list a:hover { background: #e6dcef; }

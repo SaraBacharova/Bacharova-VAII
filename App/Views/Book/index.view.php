@@ -3,18 +3,22 @@
 /** @var \App\Models\Book[] $books */
 /** @var \App\Models\Author[] $authors */
 /** @var array $filters */
+/** @var bool $canManage */
 /** @var \Framework\Support\LinkGenerator $link */
 ?>
 <h1>Katalóg kníh</h1>
 
 <p>
-    <a href="<?= $link->url('book.add') ?>" class="btn">Pridať knihu</a>
-    <a href="<?= $link->url('author.index') ?>" class="btn">Autori</a>
+    <?php if ($canManage) { ?>
+        <a href="<?= $link->url('book.add') ?>" class="btn">Pridať knihu</a>
+        <a href="<?= $link->url('author.index') ?>" class="btn">Autori</a>
+    <?php } ?>
+
 </p>
 
 <form id="filter-form" class="filter-form" method="get" action="?"
       data-search-url="<?= $link->url('book.search') ?>"
-      data-delete-url="<?= $link->url('book.delete') ?>">
+      data-delete-url="<?= $canManage ? ' data-delete-url="' . $link->url('book.delete') . '"' : '' ?>">
     <input type="hidden" name="c" value="book">
     <input type="search" name="q" placeholder="Názov alebo autor" aria-label="Hľadať knihu"
            value="<?= e($filters['q']) ?>">
@@ -51,7 +55,7 @@
             <th>Rok</th>
             <th>Strán</th>
             <th>Popis</th>
-            <th>Akcie</th>
+            <?php if ($canManage) { ?> <th>Akcie</th> <?php } ?>
         </tr>
         </thead>
         <tbody id="book-list">
@@ -62,13 +66,15 @@
                 <td><?= $book->getYear() ?></td>
                 <td><?= $book->getPages() ?></td>
                 <td><?= e($book->getDescription()) ?></td>
-                <td class="actions">
-                    <a href="<?= $link->url('book.edit', ['id' => $book->getId()]) ?>" class="btn">Upraviť</a>
-                    <form method="post" action="<?= $link->url('book.delete') ?>">
-                        <input type="hidden" name="id" value="<?= $book->getId() ?>">
-                        <button type="submit" class="btn">Zmazať</button>
-                    </form>
-                </td>
+                <?php if ($canManage) { ?>
+                    <td class="actions">
+                        <a href="<?= $link->url('book.edit', ['id' => $book->getId()]) ?>" class="btn">Upraviť</a>
+                        <form method="post" action="<?= $link->url('book.delete') ?>">
+                            <input type="hidden" name="id" value="<?= $book->getId() ?>">
+                            <button type="submit" class="btn">Zmazať</button>
+                        </form>
+                    </td>
+                <?php } ?>
             </tr>
         <?php } ?>
         </tbody>

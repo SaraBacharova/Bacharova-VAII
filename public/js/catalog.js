@@ -46,7 +46,9 @@ class CatalogView {
             cell.textContent = text; // textContent chráni pred XSS
             row.appendChild(cell);
         });
-        row.appendChild(this.createActions(book));
+        if (this.deleteUrl) {
+            row.appendChild(this.createActions(book));
+        }
         return row;
     }
 

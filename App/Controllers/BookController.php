@@ -4,6 +4,7 @@ namespace App\Controllers;
 
 use App\Models\Author;
 use App\Models\Book;
+use App\Auth\Role;
 use Framework\Core\BaseController;
 use Framework\Http\HttpException;
 use Framework\Http\Request;
@@ -22,6 +23,14 @@ class BookController extends BaseController
         'pages' => '`pages` desc',
     ];
 
+    public function authorize(Request $request, string $action): bool
+    {
+        if (in_array($action, ['index', 'search'], true)) {
+            return true;
+        }
+        return Role::atLeast($this->user, Role::MODERATOR);
+    }
+
     /** Zoznam kníh (Read), po načítaní stránky s prípadným filtrom z adresy. */
     public function index(Request $request): Response
     {
@@ -29,6 +38,7 @@ class BookController extends BaseController
             'books' => $this->findBooks($request),
             'authors' => Author::getAll(orderBy: '`name`'),
             'filters' => $this->readFilters($request),
+            'canManage' => Role::atLeast($this->user, Role::MODERATOR),
         ]);
     }
 
@@ -40,6 +50,7 @@ class BookController extends BaseController
             $authorNames[$author->getId()] = $author->getName();
         }
 
+        $canManage = Role::atLeast($this->user, Role::MODERATOR);
         $result = [];
         foreach ($this->findBooks($request) as $book) {
             $result[] = [
@@ -49,7 +60,7 @@ class BookController extends BaseController
                 'year' => $book->getYear(),
                 'pages' => $book->getPages(),
                 'description' => $book->getDescription(),
-                'editUrl' => $this->url('book.edit', ['id' => $book->getId()]),
+                'editUrl' => $canManage ? $this->url('book.edit', ['id' => $book->getId()]) : null,
             ];
         }
         return $this->json($result);

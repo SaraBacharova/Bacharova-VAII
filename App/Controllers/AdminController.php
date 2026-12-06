@@ -5,6 +5,7 @@ namespace App\Controllers;
 use Framework\Core\BaseController;
 use Framework\Http\Request;
 use Framework\Http\Responses\Response;
+use App\Auth\Role;
 
 /**
  * Class AdminController
@@ -27,7 +28,7 @@ class AdminController extends BaseController
      */
     public function authorize(Request $request, string $action): bool
     {
-        return $this->user->isLoggedIn();
+        return Role::atLeast($this->user, Role::ADMIN);
     }
 
     /**

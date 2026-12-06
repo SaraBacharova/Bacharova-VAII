@@ -1,9 +1,11 @@
 <?php
+use App\Auth\Role;
 
 /** @var string $contentHTML */
 /** @var \Framework\Auth\AppUser $user */
 /** @var \Framework\Support\LinkGenerator $link */
 ?>
+
 <!DOCTYPE html>
 <html lang="sk">
 <head>
@@ -28,10 +30,31 @@
     <form class="search" action="?" method="get">
         <input type="hidden" name="c" value="book">
         <input type="search" name="q" placeholder="Vyhľadávanie" aria-label="Vyhľadávanie">
-        <button type="submit">Hľadať</button>
+        <button type="submit" aria-label="Hľadať">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
+        </button>
     </form>
 
-    <a href="<?= $link->url('diary.index') ?>" class="login">Prihlásiť</a>
+    <div class="login">
+        <?php if ($user->isLoggedIn()) { ?>
+            <details class="user-menu">
+                <summary><?= e($user->getName()) ?></summary>
+                <div class="user-menu-list">
+                    <a href="<?= $link->url('diary.index') ?>">Môj denník</a>
+                    <?php if (Role::atLeast($user, Role::MODERATOR)) { ?>
+                        <a href="<?= $link->url('author.index') ?>">Autori</a>
+                    <?php } ?>
+                    <?php if (Role::atLeast($user, Role::ADMIN)) { ?>
+                        <a href="<?= $link->url('admin.index') ?>">Administrácia</a>
+                    <?php } ?>
+                    <a href="<?= $link->url('auth.logout') ?>">Odhlásiť</a>
+                </div>
+            </details>
+        <?php } else { ?>
+            <a href="<?= $link->url('auth.login') ?>">Prihlásiť</a>
+            <a href="<?= $link->url('auth.register') ?>">Registrovať</a>
+        <?php } ?>
+    </div>
 </header>
 
 <main>
