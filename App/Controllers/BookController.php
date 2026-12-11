@@ -25,9 +25,10 @@ class BookController extends BaseController
 
     public function authorize(Request $request, string $action): bool
     {
-        if (in_array($action, ['index', 'search'], true)) {
+        if (in_array($action, ['index', 'search', 'detail'], true)) {
             return true;
         }
+
         return Role::atLeast($this->user, Role::MODERATOR);
     }
 
@@ -61,6 +62,7 @@ class BookController extends BaseController
                 'pages' => $book->getPages(),
                 'description' => $book->getDescription(),
                 'editUrl' => $canManage ? $this->url('book.edit', ['id' => $book->getId()]) : null,
+                'detailUrl' => $this->url('book.detail', ['id' => $book->getId()]),
             ];
         }
         return $this->json($result);
@@ -195,5 +197,23 @@ class BookController extends BaseController
             $errors[] = 'Počet strán musí byť kladné celé číslo.';
         }
         return $errors;
+    }
+
+    /** Detail knihy: údaje, autor a žánre (komentáre a hodnotenie pribudnú neskôr). */
+    public function detail(Request $request): Response
+    {
+        $book = $this->getBookOr404((int)$request->value('id'));
+
+        // neschválené návrhy smie vidieť len moderátor, ostatným sa tvárime, že neexistujú
+        if ($book->getStatus() !== 'approved' && !Role::atLeast($this->user, Role::MODERATOR)) {
+            throw new HttpException(404);
+        }
+
+        return $this->html([
+            'book' => $book,
+            'author' => $book->getAuthor(),
+            'genres' => $book->getGenres(),
+            'canManage' => Role::atLeast($this->user, Role::MODERATOR),
+        ]);
     }
 }

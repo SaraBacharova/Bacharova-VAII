@@ -17,6 +17,9 @@ class Book extends Model
     protected ?int $year = null;
     protected ?int $pages = null;
     protected ?string $description = null;
+    protected ?string $coverPath = null;
+    protected ?string $status = null;
+    protected ?int $createdBy = null;
 
     public function getId(): ?int
     {
@@ -77,5 +80,48 @@ class Book extends Model
     public function setDescription(string $description): void
     {
         $this->description = $description;
+    }
+
+    public function getCoverPath(): ?string
+    {
+        return $this->coverPath;
+    }
+
+    public function setCoverPath(?string $coverPath): void
+    {
+        $this->coverPath = $coverPath;
+    }
+
+    public function getStatus(): ?string
+    {
+        return $this->status;
+    }
+
+    public function setStatus(?string $status): void
+    {
+        $this->status = $status;
+    }
+
+    public function getCreatedBy(): ?int
+    {
+        return $this->createdBy;
+    }
+
+    public function setCreatedBy(?int $createdBy): void
+    {
+        $this->createdBy = $createdBy;
+    }
+
+    /** Vráti žánre tejto knihy (zoradené podľa názvu). */
+    public function getGenres(): array
+    {
+        if ($this->id === null) {
+            return [];
+        }
+        return Genre::getAll(
+            '`id` IN (SELECT `genreId` FROM `bookGenres` WHERE `bookId` = ?)',
+            [$this->id],
+            '`name`'
+        );
     }
 }

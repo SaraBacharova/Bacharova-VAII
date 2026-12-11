@@ -18,7 +18,7 @@
 
 <form id="filter-form" class="filter-form" method="get" action="?"
       data-search-url="<?= $link->url('book.search') ?>"
-      data-delete-url="<?= $canManage ? ' data-delete-url="' . $link->url('book.delete') . '"' : '' ?>">
+      data-delete-url="<?= $canManage ? $link->url('book.delete') : '' ?>">
     <input type="hidden" name="c" value="book">
     <input type="search" name="q" placeholder="Názov alebo autor" aria-label="Hľadať knihu"
            value="<?= e($filters['q']) ?>">
@@ -61,7 +61,7 @@
         <tbody id="book-list">
         <?php foreach ($books as $book) { ?>
             <tr>
-                <td><?= e($book->getTitle()) ?></td>
+                <td><a href="<?= $link->url('book.detail', ['id' => $book->getId()]) ?>" class="book-link"><?= e($book->getTitle()) ?></a></td>
                 <td><?= e($book->getAuthor()?->getName()) ?></td>
                 <td><?= $book->getYear() ?></td>
                 <td><?= $book->getPages() ?></td>

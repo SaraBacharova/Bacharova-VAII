@@ -41,9 +41,18 @@ class CatalogView {
 
     createRow(book) {
         const row = document.createElement('tr');
-        [book.title, book.author, book.year, book.pages, book.description].forEach(text => {
+
+        const titleCell = document.createElement('td');
+        const link = document.createElement('a');
+        link.className = 'book-link';
+        link.href = book.detailUrl;
+        link.textContent = book.title; // textContent chráni pred XSS
+        titleCell.appendChild(link);
+        row.appendChild(titleCell);
+
+        [book.author, book.year, book.pages, book.description].forEach(text => {
             const cell = document.createElement('td');
-            cell.textContent = text; // textContent chráni pred XSS
+            cell.textContent = text;
             row.appendChild(cell);
         });
         if (this.deleteUrl) {
