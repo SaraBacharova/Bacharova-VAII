@@ -1,44 +1,59 @@
 <?php
 
-$books = [
-    ['title' => "A Good Girl's Guide to Murder", 'author' => 'Holly Jackson', 'rating' => 0],
-    ['title' => 'Good Girl, Bad Blood',          'author' => 'Holly Jackson', 'rating' => 2],
-    ['title' => 'As Good As Dead',               'author' => 'Holly Jackson', 'rating' => 4],
-    ['title' => "A Good Girl's Guide to Murder", 'author' => 'Holly Jackson', 'rating' => 0],
-    ['title' => 'Good Girl, Bad Blood',          'author' => 'Holly Jackson', 'rating' => 2],
-    ['title' => 'As Good As Dead',               'author' => 'Holly Jackson', 'rating' => 4],
-];
-$statuses = ['Chcem čítať', 'Čítam', 'Prečítané'];
+/** @var array $rows */
+/** @var array $statuses */
+/** @var string $currentStatus */
+/** @var \Framework\Support\LinkGenerator $link */
 ?>
-<h1>Môj denník</h1>
+    <h1>Môj denník</h1>
 
-<nav class="tabs" aria-label="Zoznamy denníka">
-    <a href="#">Chcem čítať</a>
-    <a href="#" class="active">Čítam</a>
-    <a href="#">Prečítané</a>
-</nav>
+    <nav class="tabs" aria-label="Zoznamy denníka">
+        <?php foreach ($statuses as $key => $label) { ?>
+            <a href="<?= $link->url('diary.index', ['status' => $key]) ?>"
+               class="<?= $key === $currentStatus ? 'active' : '' ?>"><?= e($label) ?></a>
+        <?php } ?>
+    </nav>
 
-<section class="book-list">
-    <?php foreach ($books as $i => $book) { ?>
-        <article class="book">
-            <div class="cover">Obálka<?= $i + 1 ?></div>
+<?php if (count($rows) === 0) { ?>
+    <p>V tomto zozname zatiaľ nie sú žiadne knihy. Pridaj si ich z <a href="<?= $link->url('book.index') ?>">katalógu</a>.</p>
+<?php } else { ?>
+    <section class="book-list"
+             data-status-url="<?= $link->url('diary.setStatus') ?>"
+             data-rating-url="<?= $link->url('diary.setRating') ?>"
+             data-note-url="<?= $link->url('diary.saveNote') ?>"
+             data-remove-url="<?= $link->url('diary.remove') ?>">
+        <?php foreach ($rows as $row) {
+            $entry = $row['entry'];
+            $book = $row['book'];
+            $author = $row['author'];
+            $rating = $entry->getRating() ?? 0;
+            ?>
+            <article class="book" data-entry-id="<?= $entry->getId() ?>">
+                <div class="cover">Obálka</div>
 
-            <div class="book-info">
-                <h2><?= e($book['title']) ?></h2>
-                <p><?= e($book['author']) ?></p>
-            </div>
+                <div class="book-info">
+                    <h2>
+                        <a href="<?= $link->url('book.detail', ['id' => $book->getId()]) ?>" class="book-link"><?= e($book->getTitle()) ?></a>
+                    </h2>
+                    <p><?= $author !== null ? e($author->getName()) : '' ?></p>
+                </div>
 
-            <select aria-label="Stav knihy">
-                <?php foreach ($statuses as $status) { ?>
-                    <option<?= $status === 'Čítam' ? ' selected' : '' ?>><?= e($status) ?></option>
-                <?php } ?>
-            </select>
+                <select aria-label="Stav knihy">
+                    <?php foreach ($statuses as $key => $label) { ?>
+                        <option value="<?= $key ?>"<?= $key === $entry->getStatus() ? ' selected' : '' ?>><?= e($label) ?></option>
+                    <?php } ?>
+                </select>
 
-            <p class="rating"><?= str_repeat('★', $book['rating']) . str_repeat('☆', 5 - $book['rating']) ?></p>
+                <p class="rating" data-rating="<?= $rating ?>" aria-label="Hodnotenie <?= $rating ?> z 5">
+                    <?php for ($i = 1; $i <= 5; $i++) { ?>
+                        <span class="star" role="button" tabindex="0" data-value="<?= $i ?>"><?= $i <= $rating ? '★' : '☆' ?></span>
+                    <?php } ?>
+                </p>
 
-            <textarea placeholder="Súkromná poznámka..." aria-label="Súkromná poznámka"></textarea>
+                <textarea placeholder="Súkromná poznámka..." aria-label="Súkromná poznámka"><?= e($entry->getPrivateNote() ?? '') ?></textarea>
 
-            <button type="button">Odstrániť</button>
-        </article>
-    <?php } ?>
-</section>
+                <button type="button" class="remove-entry">Odstrániť</button>
+            </article>
+        <?php } ?>
+    </section>
+<?php } ?>

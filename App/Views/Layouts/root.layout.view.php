@@ -65,5 +65,6 @@ use App\Auth\Role;
     <p>© Čitateľský denník</p>
 </footer>
 <script src="<?= $link->asset('js/catalog.js') ?>"></script>
+<script src="<?= $link->asset('js/diary.js') ?>"></script>
 </body>
 </html>

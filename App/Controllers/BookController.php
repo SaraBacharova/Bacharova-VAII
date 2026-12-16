@@ -5,6 +5,7 @@ namespace App\Controllers;
 use App\Models\Author;
 use App\Models\Book;
 use App\Auth\Role;
+use App\Models\DiaryEntry;
 use Framework\Core\BaseController;
 use Framework\Http\HttpException;
 use Framework\Http\Request;
@@ -199,7 +200,7 @@ class BookController extends BaseController
         return $errors;
     }
 
-    /** Detail knihy: údaje, autor a žánre (komentáre a hodnotenie pribudnú neskôr). */
+    /** Detail knihy: údaje, autor, žánre a stav v denníku prihláseného používateľa. */
     public function detail(Request $request): Response
     {
         $book = $this->getBookOr404((int)$request->value('id'));
@@ -209,11 +210,22 @@ class BookController extends BaseController
             throw new HttpException(404);
         }
 
+        $diaryEntry = null;
+        if ($this->user->isLoggedIn()) {
+            $found = DiaryEntry::getAll(
+                '`userId` = ? AND `bookId` = ?',
+                [$this->user->getIdentity()->getId(), $book->getId()]
+            );
+            $diaryEntry = $found[0] ?? null;
+        }
+
         return $this->html([
             'book' => $book,
             'author' => $book->getAuthor(),
             'genres' => $book->getGenres(),
             'canManage' => Role::atLeast($this->user, Role::MODERATOR),
+            'loggedIn' => $this->user->isLoggedIn(),
+            'diaryEntry' => $diaryEntry,
         ]);
     }
 }
