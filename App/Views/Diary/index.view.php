@@ -52,7 +52,7 @@
 
                 <textarea placeholder="Súkromná poznámka..." aria-label="Súkromná poznámka"><?= e($entry->getPrivateNote() ?? '') ?></textarea>
 
-                <button type="button" class="remove-entry">Odstrániť</button>
+                <button type="button" class="btn remove-entry">Odstrániť</button>
             </article>
         <?php } ?>
     </section>

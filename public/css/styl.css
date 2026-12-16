@@ -150,6 +150,7 @@ footer p {
     color: #441861;
     text-decoration: none;
     font-size: 14px;
+    font-family: inherit;
     cursor: pointer;
 }
 /*
@@ -385,4 +386,33 @@ a.book-link:hover {
 
 .rating .star:hover {
     opacity: 0.7;
+}
+
+/* rolovací zoznam stavu v denníku má rovnaký vzhľad ako tlačidlá */
+.book select {
+    padding: 6px 12px;
+    border: 1px solid #441861;
+    background: #fff;
+    color: #441861;
+    font-size: 14px;
+    font-family: inherit;
+    cursor: pointer;
+}
+
+/* tlačidlá v detaile knihy sú v jednom riadku */
+.detail-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: stretch;
+    gap: 10px;
+    margin-bottom: 16px;
+}
+
+.detail-actions form {
+    display: flex;
+    margin: 0;
+}
+
+.detail-actions .in-diary {
+    align-self: center;
 }
