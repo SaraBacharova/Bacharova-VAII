@@ -124,4 +124,18 @@ class Book extends Model
             '`name`'
         );
     }
+
+    /** Priemerné hodnotenie knihy z denníkov používateľov: ['average' => ?float, 'count' => int]. */
+    public function getRatingStats(): array
+    {
+        $rows = static::executeRawSQL(
+            'SELECT AVG(`rating`) AS average, COUNT(`rating`) AS cnt FROM `diaryEntries` WHERE `bookId` = ?',
+            [$this->id]
+        );
+        $count = (int)($rows[0]['cnt'] ?? 0);
+        return [
+            'average' => $count > 0 ? (float)$rows[0]['average'] : null,
+            'count' => $count,
+        ];
+    }
 }

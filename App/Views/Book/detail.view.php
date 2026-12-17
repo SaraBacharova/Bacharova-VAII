@@ -7,6 +7,10 @@
 /** @var bool $loggedIn */
 /** @var \App\Models\DiaryEntry|null $diaryEntry */
 /** @var \Framework\Support\LinkGenerator $link */
+/** @var float|null $ratingAverage */
+/** @var int $ratingCount */
+/** @var \App\Models\Comment[] $comments */
+/** @var int|null $currentUserId */
 
 $statusLabels = ['want' => 'Chcem čítať', 'reading' => 'Čítam', 'read' => 'Prečítané'];
 ?>
@@ -45,6 +49,51 @@ $statusLabels = ['want' => 'Chcem čítať', 'reading' => 'Čítam', 'read' => '
         <?php } ?>
     </p>
 
+    <p><strong>Priemerné hodnotenie:</strong>
+        <?php if ($ratingAverage === null) { ?>
+            zatiaľ bez hodnotenia
+        <?php } else { ?>
+            ★ <?= number_format($ratingAverage, 1, ',', '') ?> / 5 (počet hodnotení: <?= $ratingCount ?>)
+        <?php } ?>
+    </p>
+
     <h2>Popis</h2>
     <p><?= e($book->getDescription()) ?></p>
 </div>
+
+<section class="comments"
+         data-book-id="<?= $book->getId() ?>"
+         data-add-url="<?= $link->url('comment.add') ?>"
+         data-delete-url="<?= $link->url('comment.delete') ?>">
+    <h2>Komentáre (<span class="comment-count"><?= count($comments) ?></span>)</h2>
+
+    <?php if ($loggedIn) { ?>
+        <form class="comment-form">
+            <textarea name="text" rows="3" maxlength="1000" placeholder="Napíš komentár..." aria-label="Komentár"></textarea>
+            <div class="errors comment-error" hidden></div>
+            <button type="submit" class="btn">Pridať komentár</button>
+        </form>
+    <?php } else { ?>
+        <p><a href="<?= $link->url('auth.login') ?>">Prihlás sa</a>, aby si mohol(a) pridať komentár.</p>
+    <?php } ?>
+
+    <p class="no-comments"<?= count($comments) > 0 ? ' hidden' : '' ?>>Zatiaľ tu nie sú žiadne komentáre.</p>
+
+    <div class="comment-list">
+        <?php foreach ($comments as $comment) {
+            $commentAuthor = $comment->getAuthor();
+            $canDelete = $canManage || (int)$comment->getUserId() === (int)$currentUserId;
+            ?>
+            <article class="comment" data-comment-id="<?= $comment->getId() ?>">
+                <p class="comment-meta">
+                    <strong><?= $commentAuthor !== null ? e($commentAuthor->getName()) : 'Neznámy používateľ' ?></strong>
+                    · <?= e(date('d.m.Y H:i', strtotime($comment->getCreatedAt()))) ?>
+                </p>
+                <p class="comment-text"><?= e($comment->getText()) ?></p>
+                <?php if ($canDelete) { ?>
+                    <button type="button" class="btn comment-delete">Zmazať</button>
+                <?php } ?>
+            </article>
+        <?php } ?>
+    </div>
+</section>

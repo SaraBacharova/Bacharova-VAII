@@ -66,5 +66,6 @@ use App\Auth\Role;
 </footer>
 <script src="<?= $link->asset('js/catalog.js') ?>"></script>
 <script src="<?= $link->asset('js/diary.js') ?>"></script>
+<script src="<?= $link->asset('js/comments.js') ?>"></script>
 </body>
 </html>

@@ -6,6 +6,7 @@ use App\Models\Author;
 use App\Models\Book;
 use App\Auth\Role;
 use App\Models\DiaryEntry;
+use App\Models\Comment;
 use Framework\Core\BaseController;
 use Framework\Http\HttpException;
 use Framework\Http\Request;
@@ -219,6 +220,9 @@ class BookController extends BaseController
             $diaryEntry = $found[0] ?? null;
         }
 
+        $ratingStats = $book->getRatingStats();
+        $comments = Comment::getAll('`bookId` = ?', [$book->getId()], '`createdAt` DESC, `id` DESC');
+
         return $this->html([
             'book' => $book,
             'author' => $book->getAuthor(),
@@ -226,6 +230,10 @@ class BookController extends BaseController
             'canManage' => Role::atLeast($this->user, Role::MODERATOR),
             'loggedIn' => $this->user->isLoggedIn(),
             'diaryEntry' => $diaryEntry,
+            'ratingAverage' => $ratingStats['average'],
+            'ratingCount' => $ratingStats['count'],
+            'comments' => $comments,
+            'currentUserId' => $this->user->isLoggedIn() ? (int)$this->user->getIdentity()->getId() : null,
         ]);
     }
 }
