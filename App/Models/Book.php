@@ -20,6 +20,7 @@ class Book extends Model
     protected ?string $coverPath = null;
     protected ?string $status = null;
     protected ?int $createdBy = null;
+    protected ?string $suggestedAuthor = null;
 
     public function getId(): ?int
     {
@@ -112,6 +113,16 @@ class Book extends Model
         $this->createdBy = $createdBy;
     }
 
+    public function getSuggestedAuthor(): ?string
+    {
+        return $this->suggestedAuthor;
+    }
+
+    public function setSuggestedAuthor(?string $suggestedAuthor): void
+    {
+        $this->suggestedAuthor = $suggestedAuthor;
+    }
+
     /** Vráti žánre tejto knihy (zoradené podľa názvu). */
     public function getGenres(): array
     {
@@ -137,5 +148,34 @@ class Book extends Model
             'average' => $count > 0 ? (float)$rows[0]['average'] : null,
             'count' => $count,
         ];
+    }
+
+    /** Overí údaje knihy a vráti zoznam chýb (prázdny zoznam = všetko v poriadku). */
+    public function validate(): array
+    {
+        $errors = [];
+        if ($this->getTitle() === null || $this->getTitle() === '') {
+            $errors[] = 'Názov knihy nesmie byť prázdny.';
+        } elseif (mb_strlen($this->getTitle()) > 200) {
+            $errors[] = 'Názov knihy môže mať najviac 200 znakov.';
+        }
+        if ($this->getAuthorId() === null) {
+            // návrh knihy od autora, ktorý ešte nie je v katalógu
+            $suggested = $this->getSuggestedAuthor();
+            if ($suggested === null || $suggested === '') {
+                $errors[] = 'Vyber autora zo zoznamu alebo zadaj meno nového autora/ky.';
+            } elseif (mb_strlen($suggested) > 150) {
+                $errors[] = 'Meno autora/ky môže mať najviac 150 znakov.';
+            }
+        } elseif (Author::getOne($this->getAuthorId()) === null) {
+            $errors[] = 'Vyber autora zo zoznamu.';
+        }
+        if ($this->getYear() === null || $this->getYear() < 1 || $this->getYear() > (int)date('Y')) {
+            $errors[] = 'Rok vydania musí byť celé číslo od 1 do ' . date('Y') . '.';
+        }
+        if ($this->getPages() === null || $this->getPages() < 1) {
+            $errors[] = 'Počet strán musí byť kladné celé číslo.';
+        }
+        return $errors;
     }
 }

@@ -20,7 +20,7 @@
         <a href="<?= $link->url('author.add') ?>" class="btn">Pridať autora</a></p>
 <?php } ?>
 
-<form method="post" action="<?= $link->url('book.save') ?>" class="book-form">
+<form method="post" action="<?= $link->url('book.save') ?>" class="book-form" enctype="multipart/form-data">
     <input type="hidden" name="id" value="<?= $book->getId() ?>">
 
     <label for="title">Názov</label>
@@ -44,6 +44,14 @@
 
     <label for="description">Popis</label>
     <textarea id="description" name="description" rows="5"><?= e($book->getDescription()) ?></textarea>
+
+    <label for="cover">Obálka (JPG, PNG alebo WebP, najviac 2 MB)</label>
+    <?php if ($book->getCoverPath()) { ?>
+        <img class="book-cover" src="<?= $link->asset('uploads/' . $book->getCoverPath()) ?>" alt="Aktuálna obálka">
+        <small>Nahratím nového súboru sa obálka nahradí.</small>
+    <?php } ?>
+    <input type="file" id="cover" name="cover" accept="image/jpeg,image/png,image/webp">
+    <div class="errors" id="cover-error" hidden></div>
 
     <div class="form-buttons">
         <button type="submit" class="btn">Uložiť</button>

@@ -18,15 +18,16 @@ CREATE TABLE `users`
 
 CREATE TABLE `books`
 (
-    `id`          INT AUTO_INCREMENT PRIMARY KEY,
-    `title`       VARCHAR(200)                  NOT NULL,
-    `authorId`    INT                           NOT NULL,
-    `year`        INT                           NOT NULL,
-    `pages`       INT                           NOT NULL,
-    `description` TEXT                          NOT NULL,
-    `coverPath`   VARCHAR(255)                  NULL,
-    `status`      ENUM ('pending', 'approved')  NOT NULL DEFAULT 'approved',
-    `createdBy`   INT                           NULL,
+    `id`                INT AUTO_INCREMENT PRIMARY KEY,
+    `title`             VARCHAR(200)                  NOT NULL,
+    `authorId`          INT                           NULL,
+    `suggestedAuthor`   VARCHAR(150)                  NULL,
+    `year`              INT                           NOT NULL,
+    `pages`             INT                           NOT NULL,
+    `description`       TEXT                          NOT NULL,
+    `coverPath`         VARCHAR(255)                  NULL,
+    `status`            ENUM ('pending', 'approved')  NOT NULL DEFAULT 'approved',
+    `createdBy`         INT                           NULL,
     CONSTRAINT `fk_books_author` FOREIGN KEY (`authorId`)
         REFERENCES `authors` (`id`) ON DELETE RESTRICT,
     CONSTRAINT `fk_books_creator` FOREIGN KEY (`createdBy`)

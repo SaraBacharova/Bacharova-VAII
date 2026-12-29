@@ -7,6 +7,7 @@ use App\Models\Book;
 use App\Auth\Role;
 use App\Models\DiaryEntry;
 use App\Models\Comment;
+use App\Helpers\CoverStorage;
 use Framework\Core\BaseController;
 use Framework\Http\HttpException;
 use Framework\Http\Request;
@@ -42,6 +43,7 @@ class BookController extends BaseController
             'authors' => Author::getAll(orderBy: '`name`'),
             'filters' => $this->readFilters($request),
             'canManage' => Role::atLeast($this->user, Role::MODERATOR),
+            'loggedIn' => $this->user->isLoggedIn(),
         ]);
     }
 
@@ -105,12 +107,44 @@ class BookController extends BaseController
         $book->setYear($year === false ? null : $year);
         $book->setPages($pages === false ? null : $pages);
 
-        $errors = $this->validate($book);
+        $errors = $book->validate();
+
+        // obálka je nepovinná, kontroluje sa len ak ju používateľ vybral
+        $cover = $request->file('cover');
+        $hasCover = $cover !== null && $cover->getError() !== UPLOAD_ERR_NO_FILE;
+        if ($hasCover) {
+            $coverError = CoverStorage::validate($cover);
+            if ($coverError !== null) {
+                $errors[] = $coverError;
+            }
+        }
+
         if (count($errors) > 0) {
             return $this->html($this->formData($book, $errors), 'form');
         }
 
+        // knihu pridanú moderátorom netreba schvaľovať
+        if ($id === 0) {
+            $book->setStatus('approved');
+            $book->setCreatedBy((int)$this->user->getIdentity()->getId());
+        }
+
+        $oldCoverPath = $book->getCoverPath();
+        if ($hasCover) {
+            $newCoverPath = CoverStorage::store($cover);
+            if ($newCoverPath === null) {
+                $errors[] = 'Obálku sa nepodarilo uložiť na server.';
+                return $this->html($this->formData($book, $errors), 'form');
+            }
+            $book->setCoverPath($newCoverPath);
+        }
+
         $book->save();
+
+        // starú obálku zmažeme až po úspešnom uložení novej
+        if ($hasCover) {
+            CoverStorage::delete($oldCoverPath);
+        }
         return $this->redirect($this->url('book.index'));
     }
 
@@ -122,7 +156,9 @@ class BookController extends BaseController
         }
 
         $book = $this->getBookOr404((int)$request->post('id'));
+        $coverPath = $book->getCoverPath();
         $book->delete();
+        CoverStorage::delete($coverPath);
         return $this->redirect($this->url('book.index'));
     }
 
@@ -142,7 +178,7 @@ class BookController extends BaseController
     private function findBooks(Request $request): array
     {
         $filters = $this->readFilters($request);
-        $where = [];
+        $where = ['`status` = \'approved\''];
         $params = [];
 
         if ($filters['q'] !== '') {
@@ -179,26 +215,6 @@ class BookController extends BaseController
             throw new HttpException(404);
         }
         return $book;
-    }
-
-    private function validate(Book $book): array
-    {
-        $errors = [];
-        if ($book->getTitle() === '') {
-            $errors[] = 'Názov knihy nesmie byť prázdny.';
-        } elseif (mb_strlen($book->getTitle()) > 200) {
-            $errors[] = 'Názov knihy môže mať najviac 200 znakov.';
-        }
-        if ($book->getAuthorId() === null || Author::getOne($book->getAuthorId()) === null) {
-            $errors[] = 'Vyber autora zo zoznamu.';
-        }
-        if ($book->getYear() === null || $book->getYear() < 1 || $book->getYear() > (int)date('Y')) {
-            $errors[] = 'Rok vydania musí byť celé číslo od 1 do ' . date('Y') . '.';
-        }
-        if ($book->getPages() === null || $book->getPages() < 1) {
-            $errors[] = 'Počet strán musí byť kladné celé číslo.';
-        }
-        return $errors;
     }
 
     /** Detail knihy: údaje, autor, žánre a stav v denníku prihláseného používateľa. */

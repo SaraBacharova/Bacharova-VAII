@@ -29,7 +29,13 @@
             $rating = $entry->getRating() ?? 0;
             ?>
             <article class="book" data-entry-id="<?= $entry->getId() ?>">
-                <div class="cover">Obálka</div>
+                <div class="cover">
+                    <?php if ($book->getCoverPath()) { ?>
+                        <img src="<?= $link->asset('uploads/' . $book->getCoverPath()) ?>" alt="">
+                    <?php } else { ?>
+                        Obálka
+                    <?php } ?>
+                </div>
 
                 <div class="book-info">
                     <h2>

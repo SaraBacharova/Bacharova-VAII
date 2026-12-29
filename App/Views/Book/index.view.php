@@ -5,6 +5,7 @@
 /** @var array $filters */
 /** @var bool $canManage */
 /** @var \Framework\Support\LinkGenerator $link */
+/** @var bool $loggedIn */
 ?>
 <h1>Katalóg kníh</h1>
 
@@ -14,7 +15,12 @@
         <a href="<?= $link->url('author.index') ?>" class="btn">Autori</a>
     <?php } ?>
 
+    <?php if ($loggedIn && !$canManage) { ?>
+        <a href="<?= $link->url('suggestion.add') ?>" class="btn">Navrhnúť knihu</a>
+    <?php } ?>
 </p>
+
+
 
 <form id="filter-form" class="filter-form" method="get" action="?"
       data-search-url="<?= $link->url('book.search') ?>"

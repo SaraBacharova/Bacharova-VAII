@@ -37,6 +37,9 @@ $statusLabels = ['want' => 'Chcem čítať', 'reading' => 'Čítam', 'read' => '
 </div>
 
 <div class="book-detail">
+    <?php if ($book->getCoverPath()) { ?>
+        <img class="book-cover" src="<?= $link->asset('uploads/' . $book->getCoverPath()) ?>" alt="Obálka knihy <?= e($book->getTitle()) ?>">
+    <?php } ?>
     <p><strong>Autor:</strong> <?= $author !== null ? e($author->getName()) : '–' ?></p>
     <p><strong>Rok vydania:</strong> <?= $book->getYear() ?></p>
     <p><strong>Počet strán:</strong> <?= $book->getPages() ?></p>

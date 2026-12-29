@@ -41,6 +41,10 @@ use App\Auth\Role;
                 <summary><?= e($user->getName()) ?></summary>
                 <div class="user-menu-list">
                     <a href="<?= $link->url('diary.index') ?>">Môj denník</a>
+                    <a href="<?= $link->url('suggestion.index') ?>">Moje návrhy kníh</a>
+                    <?php if (Role::atLeast($user, Role::MODERATOR)) { ?>
+                        <a href="<?= $link->url('suggestion.pending') ?>">Návrhy na schválenie</a>
+                    <?php } ?>
                     <?php if (Role::atLeast($user, Role::MODERATOR)) { ?>
                         <a href="<?= $link->url('author.index') ?>">Autori</a>
                     <?php } ?>
@@ -67,5 +71,7 @@ use App\Auth\Role;
 <script src="<?= $link->asset('js/catalog.js') ?>"></script>
 <script src="<?= $link->asset('js/diary.js') ?>"></script>
 <script src="<?= $link->asset('js/comments.js') ?>"></script>
+<script src="<?= $link->asset('js/cover-upload.js') ?>"></script>
+<script src="<?= $link->asset('js/suggestion-form.js') ?>"></script>
 </body>
 </html>
