@@ -47,6 +47,7 @@ use App\Auth\Role;
                     <?php } ?>
                     <?php if (Role::atLeast($user, Role::MODERATOR)) { ?>
                         <a href="<?= $link->url('author.index') ?>">Autori</a>
+                        <a href="<?= $link->url('genre.index') ?>">Žánre</a>
                     <?php } ?>
                     <?php if (Role::atLeast($user, Role::ADMIN)) { ?>
                         <a href="<?= $link->url('admin.index') ?>">Administrácia</a>

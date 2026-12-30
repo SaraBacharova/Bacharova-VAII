@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Framework\Core\Model;
+use Framework\DB\Connection;
 
 /**
  * Model knihy v katalógu (tabuľka `books`).
@@ -134,6 +135,39 @@ class Book extends Model
             [$this->id],
             '`name`'
         );
+    }
+
+    /** Nastaví žánre knihy: stará väzba sa zmaže a uložia sa nové (kniha už musí mať id). */
+    public function setGenres(array $genreIds): void
+    {
+        if ($this->id === null) {
+            return;
+        }
+
+        $connection = Connection::getInstance();
+        $connection->prepare('DELETE FROM `bookGenres` WHERE `bookId` = ?')->execute([$this->id]);
+        foreach ($genreIds as $genreId) {
+            $connection->prepare('INSERT INTO `bookGenres` (`bookId`, `genreId`) VALUES (?, ?)')
+                ->execute([$this->id, $genreId]);
+        }
+    }
+
+    /** Z hodnoty z formulára (genres[]) vyberie len platné id existujúcich žánrov. */
+    public static function parseGenreIds(mixed $raw): array
+    {
+        if (!is_array($raw)) {
+            return [];
+        }
+
+        $validIds = array_map(fn($genre) => $genre->getId(), Genre::getAll());
+        $result = [];
+        foreach ($raw as $value) {
+            $id = filter_var($value, FILTER_VALIDATE_INT);
+            if ($id !== false && in_array($id, $validIds, true)) {
+                $result[] = $id;
+            }
+        }
+        return array_values(array_unique($result));
     }
 
     /** Priemerné hodnotenie knihy z denníkov používateľov: ['average' => ?float, 'count' => int]. */

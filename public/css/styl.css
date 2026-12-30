@@ -514,3 +514,52 @@ a.book-link:hover {
 #new-author-box[hidden] {
     display: none;
 }
+
+.genre-box {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 16px;
+    margin: 6px 0;
+    padding: 8px 12px;
+    border: 1px solid #cbbfd6;
+}
+
+.genre-box legend {
+    padding: 0 6px;
+    color: #441861;
+}
+
+.genre-option {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.genre-option input {
+    padding: 0;
+}
+
+.pagination {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 16px;
+}
+
+.pagination[hidden] {
+    display: none;
+}
+
+.pagination a,
+.pagination span {
+    padding: 6px 12px;
+    border: 1px solid #441861;
+    color: #441861;
+    font-size: 14px;
+    text-decoration: none;
+}
+
+.pagination span.active {
+    background: #441861;
+    color: #fff;
+}

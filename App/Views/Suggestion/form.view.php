@@ -4,6 +4,8 @@
 /** @var \App\Models\Author[] $authors */
 /** @var string[] $errors */
 /** @var \Framework\Support\LinkGenerator $link */
+/** @var \App\Models\Genre[] $genres */
+/** @var int[] $selectedGenreIds */
 ?>
 <h1>Navrhnúť knihu</h1>
 <p>Návrh sa zobrazí v katalógu až po schválení moderátorom.</p>
@@ -45,6 +47,16 @@
 
     <label for="description">Popis</label>
     <textarea id="description" name="description" rows="5"><?= e($book->getDescription()) ?></textarea>
+
+    <fieldset class="genre-box">
+        <legend>Žánre</legend>
+        <?php foreach ($genres as $genre) { ?>
+            <label class="genre-option">
+                <input type="checkbox" name="genres[]" value="<?= $genre->getId() ?>"<?= in_array($genre->getId(), $selectedGenreIds, true) ? ' checked' : '' ?>>
+                <?= e($genre->getName()) ?>
+            </label>
+        <?php } ?>
+    </fieldset>
 
     <label for="cover">Obálka (JPG, PNG alebo WebP, najviac 2 MB)</label>
     <input type="file" id="cover" name="cover" accept="image/jpeg,image/png,image/webp">

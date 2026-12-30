@@ -8,6 +8,7 @@ use App\Auth\Role;
 use App\Models\DiaryEntry;
 use App\Models\Comment;
 use App\Helpers\CoverStorage;
+use App\Models\Genre;
 use Framework\Core\BaseController;
 use Framework\Http\HttpException;
 use Framework\Http\Request;
@@ -26,6 +27,9 @@ class BookController extends BaseController
         'pages' => '`pages` desc',
     ];
 
+    /** Počet kníh na jednej stránke katalógu. */
+    private const PER_PAGE = 10;
+
     public function authorize(Request $request, string $action): bool
     {
         if (in_array($action, ['index', 'search', 'detail'], true)) {
@@ -38,9 +42,14 @@ class BookController extends BaseController
     /** Zoznam kníh (Read), po načítaní stránky s prípadným filtrom z adresy. */
     public function index(Request $request): Response
     {
+        $found = $this->findBooks($request);
         return $this->html([
-            'books' => $this->findBooks($request),
+            'books' => $found['books'],
+            'total' => $found['total'],
+            'page' => $found['page'],
+            'pages' => $found['pages'],
             'authors' => Author::getAll(orderBy: '`name`'),
+            'genres' => Genre::getAll(orderBy: '`name`'),
             'filters' => $this->readFilters($request),
             'canManage' => Role::atLeast($this->user, Role::MODERATOR),
             'loggedIn' => $this->user->isLoggedIn(),
@@ -55,9 +64,10 @@ class BookController extends BaseController
             $authorNames[$author->getId()] = $author->getName();
         }
 
+        $found = $this->findBooks($request);
         $canManage = Role::atLeast($this->user, Role::MODERATOR);
         $result = [];
-        foreach ($this->findBooks($request) as $book) {
+        foreach ($found['books'] as $book) {
             $result[] = [
                 'id' => $book->getId(),
                 'title' => $book->getTitle(),
@@ -69,7 +79,12 @@ class BookController extends BaseController
                 'detailUrl' => $this->url('book.detail', ['id' => $book->getId()]),
             ];
         }
-        return $this->json($result);
+        return $this->json([
+            'books' => $result,
+            'total' => $found['total'],
+            'page' => $found['page'],
+            'pages' => $found['pages'],
+        ]);
     }
 
     /** Prázdny formulár pre novú knihu. */
@@ -107,6 +122,8 @@ class BookController extends BaseController
         $book->setYear($year === false ? null : $year);
         $book->setPages($pages === false ? null : $pages);
 
+        $genreIds = Book::parseGenreIds($request->post('genres'));
+
         $errors = $book->validate();
 
         // obálka je nepovinná, kontroluje sa len ak ju používateľ vybral
@@ -120,7 +137,7 @@ class BookController extends BaseController
         }
 
         if (count($errors) > 0) {
-            return $this->html($this->formData($book, $errors), 'form');
+            return $this->html($this->formData($book, $errors, $genreIds), 'form');
         }
 
         // knihu pridanú moderátorom netreba schvaľovať
@@ -134,12 +151,13 @@ class BookController extends BaseController
             $newCoverPath = CoverStorage::store($cover);
             if ($newCoverPath === null) {
                 $errors[] = 'Obálku sa nepodarilo uložiť na server.';
-                return $this->html($this->formData($book, $errors), 'form');
+                return $this->html($this->formData($book, $errors, $genreIds), 'form');
             }
             $book->setCoverPath($newCoverPath);
         }
 
         $book->save();
+        $book->setGenres($genreIds); // až po uložení, kniha už má id
 
         // starú obálku zmažeme až po úspešnom uložení novej
         if ($hasCover) {
@@ -170,11 +188,16 @@ class BookController extends BaseController
         return [
             'q' => is_string($q) ? trim($q) : '',
             'authorId' => (int)$request->get('authorId'), // 0 = všetci autori
+            'genreId' => (int)$request->get('genreId'),   // 0 = všetky žánre
             'sort' => is_string($sort) && isset(self::SORT_OPTIONS[$sort]) ? $sort : 'newest',
+            'page' => max(1, (int)$request->get('page')),
         ];
     }
 
-    /** Nájde knihy podľa filtra (prepared statement, triedenie len z pevného zoznamu). */
+    /**
+     * Nájde knihy podľa filtra, jednu stránku výsledkov (prepared statement, triedenie len z pevného zoznamu).
+     * Vráti ['books' => Book[], 'total' => int, 'page' => int, 'pages' => int].
+     */
     private function findBooks(Request $request): array
     {
         $filters = $this->readFilters($request);
@@ -190,21 +213,37 @@ class BookController extends BaseController
             $where[] = '`authorId` = ?';
             $params[] = $filters['authorId'];
         }
+        if ($filters['genreId'] > 0) {
+            $where[] = '`id` IN (SELECT `bookId` FROM `bookGenres` WHERE `genreId` = ?)';
+            $params[] = $filters['genreId'];
+        }
+        $whereClause = implode(' AND ', $where);
 
-        return Book::getAll(
-            count($where) > 0 ? implode(' AND ', $where) : null,
+        $total = Book::getCount($whereClause, $params);
+        $pages = max(1, (int)ceil($total / self::PER_PAGE));
+        $page = min($filters['page'], $pages); // stránka mimo rozsahu sa upraví na poslednú
+
+        // druhé triedenie podľa id drží poradie stabilné aj pri rovnakých hodnotách
+        $books = Book::getAll(
+            $whereClause,
             $params,
-            self::SORT_OPTIONS[$filters['sort']]
+            self::SORT_OPTIONS[$filters['sort']] . ', `id` desc',
+            self::PER_PAGE,
+            ($page - 1) * self::PER_PAGE
         );
+
+        return ['books' => $books, 'total' => $total, 'page' => $page, 'pages' => $pages];
     }
 
-    /** Dáta pre formulár: kniha, chyby a zoznam autorov do výberu. */
-    private function formData(Book $book, array $errors): array
+    /** Dáta pre formulár: kniha, chyby, zoznam autorov a žánrov a zaškrtnuté žánre. */
+    private function formData(Book $book, array $errors, ?array $selectedGenreIds = null): array
     {
         return [
             'book' => $book,
             'errors' => $errors,
             'authors' => Author::getAll(orderBy: '`name`'),
+            'genres' => Genre::getAll(orderBy: '`name`'),
+            'selectedGenreIds' => $selectedGenreIds ?? array_map(fn($genre) => $genre->getId(), $book->getGenres()),
         ];
     }
 

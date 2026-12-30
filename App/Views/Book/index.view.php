@@ -6,6 +6,10 @@
 /** @var bool $canManage */
 /** @var \Framework\Support\LinkGenerator $link */
 /** @var bool $loggedIn */
+/** @var \App\Models\Genre[] $genres */
+/** @var int $total */
+/** @var int $page */
+/** @var int $pages */
 ?>
 <h1>Katalóg kníh</h1>
 
@@ -13,6 +17,7 @@
     <?php if ($canManage) { ?>
         <a href="<?= $link->url('book.add') ?>" class="btn">Pridať knihu</a>
         <a href="<?= $link->url('author.index') ?>" class="btn">Autori</a>
+        <a href="<?= $link->url('genre.index') ?>" class="btn">Žánre</a>
     <?php } ?>
 
     <?php if ($loggedIn && !$canManage) { ?>
@@ -38,6 +43,15 @@
         <?php } ?>
     </select>
 
+    <select name="genreId" aria-label="Žáner">
+        <option value="">Všetky žánre</option>
+        <?php foreach ($genres as $genre) { ?>
+            <option value="<?= $genre->getId() ?>"<?= $filters['genreId'] === $genre->getId() ? ' selected' : '' ?>>
+                <?= e($genre->getName()) ?>
+            </option>
+        <?php } ?>
+    </select>
+
     <select name="sort" aria-label="Triedenie">
         <option value="newest"<?= $filters['sort'] === 'newest' ? ' selected' : '' ?>>Najnovšie pridané</option>
         <option value="title"<?= $filters['sort'] === 'title' ? ' selected' : '' ?>>Názov A–Z</option>
@@ -49,7 +63,7 @@
     <button type="button" id="filter-clear" class="btn">Zrušiť filter</button>
 </form>
 
-<p id="result-count">Nájdených kníh: <?= count($books) ?></p>
+<p id="result-count">Nájdených kníh: <?= $total ?></p>
 <p id="empty-message"<?= count($books) > 0 ? ' hidden' : '' ?>>Žiadne knihy nezodpovedajú filtru.</p>
 
 <div class="table-wrap">
@@ -86,3 +100,30 @@
         </tbody>
     </table>
 </div>
+
+<?php
+// parametre filtra, ktoré sa majú zachovať v odkazoch na stránky
+$pageQuery = array_filter([
+        'q' => $filters['q'],
+        'authorId' => $filters['authorId'] ?: null,
+        'genreId' => $filters['genreId'] ?: null,
+        'sort' => $filters['sort'] !== 'newest' ? $filters['sort'] : null,
+], fn($value) => $value !== null && $value !== '');
+?>
+<nav id="pagination" class="pagination" aria-label="Stránkovanie"<?= $pages <= 1 ? ' hidden' : '' ?>>
+    <?php if ($pages > 1) { ?>
+        <?php if ($page > 1) { ?>
+            <a href="<?= $link->url('book.index', $pageQuery + ['page' => $page - 1]) ?>" data-page="<?= $page - 1 ?>">« Predchádzajúca</a>
+        <?php } ?>
+        <?php for ($i = 1; $i <= $pages; $i++) { ?>
+            <?php if ($i === $page) { ?>
+                <span class="active"><?= $i ?></span>
+            <?php } else { ?>
+                <a href="<?= $link->url('book.index', $pageQuery + ['page' => $i]) ?>" data-page="<?= $i ?>"><?= $i ?></a>
+            <?php } ?>
+        <?php } ?>
+        <?php if ($page < $pages) { ?>
+            <a href="<?= $link->url('book.index', $pageQuery + ['page' => $page + 1]) ?>" data-page="<?= $page + 1 ?>">Ďalšia »</a>
+        <?php } ?>
+    <?php } ?>
+</nav>

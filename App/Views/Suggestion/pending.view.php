@@ -17,6 +17,7 @@
                 <th>Obálka</th>
                 <th>Názov</th>
                 <th>Autor</th>
+                <th>Žánre</th>
                 <th>Rok</th>
                 <th>Strán</th>
                 <th>Popis</th>
@@ -44,6 +45,7 @@
                             <?= e($book->getSuggestedAuthor() ?? '') ?> <em>(nový autor/ka)</em>
                         <?php } ?>
                     </td>
+                    <td><?= e(implode(', ', array_map(fn($genre) => $genre->getName(), $book->getGenres()))) ?></td>
                     <td><?= $book->getYear() ?></td>
                     <td><?= $book->getPages() ?></td>
                     <td><?= e($book->getDescription()) ?></td>

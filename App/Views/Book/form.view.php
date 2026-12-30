@@ -4,6 +4,8 @@
 /** @var \App\Models\Author[] $authors */
 /** @var string[] $errors */
 /** @var \Framework\Support\LinkGenerator $link */
+/** @var \App\Models\Genre[] $genres */
+/** @var int[] $selectedGenreIds */
 ?>
 <h1><?= $book->getId() ? 'Úprava knihy' : 'Nová kniha' ?></h1>
 
@@ -44,6 +46,16 @@
 
     <label for="description">Popis</label>
     <textarea id="description" name="description" rows="5"><?= e($book->getDescription()) ?></textarea>
+
+    <fieldset class="genre-box">
+        <legend>Žánre</legend>
+        <?php foreach ($genres as $genre) { ?>
+            <label class="genre-option">
+                <input type="checkbox" name="genres[]" value="<?= $genre->getId() ?>"<?= in_array($genre->getId(), $selectedGenreIds, true) ? ' checked' : '' ?>>
+                <?= e($genre->getName()) ?>
+            </label>
+        <?php } ?>
+    </fieldset>
 
     <label for="cover">Obálka (JPG, PNG alebo WebP, najviac 2 MB)</label>
     <?php if ($book->getCoverPath()) { ?>

@@ -7,6 +7,7 @@ use App\Helpers\CoverStorage;
 use App\Models\Author;
 use App\Models\Book;
 use App\Models\User;
+use App\Models\Genre;
 use Framework\Core\BaseController;
 use Framework\Http\HttpException;
 use Framework\Http\Request;
@@ -58,6 +59,7 @@ class SuggestionController extends BaseController
         $pages = filter_var($request->post('pages'), FILTER_VALIDATE_INT);
         $book->setYear($year === false ? null : $year);
         $book->setPages($pages === false ? null : $pages);
+        $genreIds = Book::parseGenreIds($request->post('genres'));
 
         $authorChoice = $request->post('authorId');
         if ($authorChoice === 'other') {
@@ -87,7 +89,7 @@ class SuggestionController extends BaseController
         }
 
         if (count($errors) > 0) {
-            return $this->html($this->formData($book, $errors), 'form');
+            return $this->html($this->formData($book, $errors, $genreIds), 'form');
         }
 
         // stav a autora návrhu určuje server, nikdy formulár
@@ -98,12 +100,13 @@ class SuggestionController extends BaseController
             $coverPath = CoverStorage::store($cover);
             if ($coverPath === null) {
                 $errors[] = 'Obálku sa nepodarilo uložiť na server.';
-                return $this->html($this->formData($book, $errors), 'form');
+                return $this->html($this->formData($book, $errors, $genreIds), 'form');
             }
             $book->setCoverPath($coverPath);
         }
 
         $book->save();
+        $book->setGenres($genreIds);
         return $this->redirect($this->url('suggestion.index'));
     }
 
@@ -173,12 +176,14 @@ class SuggestionController extends BaseController
         return $book;
     }
 
-    private function formData(Book $book, array $errors): array
+    private function formData(Book $book, array $errors, ?array $selectedGenreIds = null): array
     {
         return [
             'book' => $book,
             'errors' => $errors,
             'authors' => Author::getAll(orderBy: '`name`'),
+            'genres' => Genre::getAll(orderBy: '`name`'),
+            'selectedGenreIds' => $selectedGenreIds ?? [],
         ];
     }
 }
