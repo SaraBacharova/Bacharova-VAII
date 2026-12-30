@@ -42,6 +42,7 @@ use App\Auth\Role;
                 <div class="user-menu-list">
                     <a href="<?= $link->url('diary.index') ?>">Môj denník</a>
                     <a href="<?= $link->url('suggestion.index') ?>">Moje návrhy kníh</a>
+                    <a href="<?= $link->url('statistics.index') ?>">Štatistika</a>
                     <?php if (Role::atLeast($user, Role::MODERATOR)) { ?>
                         <a href="<?= $link->url('suggestion.pending') ?>">Návrhy na schválenie</a>
                     <?php } ?>
