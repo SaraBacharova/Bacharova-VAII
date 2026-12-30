@@ -5,6 +5,7 @@ namespace App\Auth;
 use App\Models\User;
 use Framework\Auth\SessionAuthenticator;
 use Framework\Core\IIdentity;
+use Framework\Auth\AppUser;
 
 class DbAuthenticator extends SessionAuthenticator
 {
@@ -31,5 +32,16 @@ class DbAuthenticator extends SessionAuthenticator
             session_regenerate_id(true);
         }
         return $success;
+    }
+
+    /** Údaje prihláseného berieme pri každej požiadavke z databázy. */
+    public function getUser(): AppUser
+    {
+        $identity = parent::getUser()->getIdentity();
+        $user = $identity instanceof AppIdentity ? User::getOne($identity->getId()) : null;
+        if ($user === null) {
+            return new AppUser(null);
+        }
+        return new AppUser(new AppIdentity($user->getId(), $user->getName(), $user->getEmail(), $user->getRole()));
     }
 }
