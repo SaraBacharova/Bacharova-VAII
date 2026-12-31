@@ -6,6 +6,7 @@ use App\Auth\Role;
 use App\Models\Book;
 use App\Models\Comment;
 use App\Models\User;
+use App\Helpers\CoverStorage;
 use Framework\Core\BaseController;
 use Framework\Http\HttpException;
 use Framework\Http\Request;
@@ -51,7 +52,10 @@ class AdminController extends BaseController
 
     public function delete(Request $request): Response
     {
-        $this->getOtherUser($request)->delete();
+        $target = $this->getOtherUser($request);
+        $avatarPath = $target->getAvatarPath();
+        $target->delete();
+        CoverStorage::delete($avatarPath);
         return $this->redirect($this->url('admin.index'));
     }
 

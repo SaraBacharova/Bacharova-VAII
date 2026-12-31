@@ -593,3 +593,50 @@ a.book-link:hover {
     align-items: center;
     justify-content: center;
 }
+
+/*avatar*/
+.profile {
+    max-width: 700px;
+}
+
+.profile-card {
+    padding: 16px 20px;
+    margin-bottom: 16px;
+    border: 2px solid #cbbfd6;
+    background: #faf8fc;
+}
+
+.profile-card h2 {
+    margin: 0 0 10px 0;
+    font-size: 1.2rem;
+    color: #441861;
+}
+
+.profile-card input {
+    border: 1px solid #cbbfd6;
+    background: #fff;
+}
+
+.profile-card .btn {
+    align-self: flex-start;
+    margin-top: 6px;
+}
+
+.profile-head {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.avatar {
+    width: 96px;
+    height: 96px;
+    border-radius: 50%;
+    object-fit: cover;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #e4dcec;
+    color: #441861;
+    font-size: 2.2rem;
+}

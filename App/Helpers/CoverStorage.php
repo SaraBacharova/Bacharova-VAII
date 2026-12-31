@@ -16,32 +16,32 @@ class CoverStorage
     public static function validate(UploadedFile $file): ?string
     {
         if (!$file->isOk()) {
-            return 'Obálku sa nepodarilo nahrať (súbor môže byť príliš veľký).';
+            return 'Obrázok sa nepodarilo nahrať (súbor môže byť príliš veľký).';
         }
         if ($file->getSize() > self::MAX_SIZE) {
-            return 'Obálka môže mať najviac 2 MB.';
+            return 'Obrázok môže mať najviac 2 MB.';
         }
         if (self::detectMime($file->getFileTempPath()) === null) {
-            return 'Obálka musí byť obrázok vo formáte JPG, PNG alebo WebP.';
+            return 'Povolené formáty sú JPG, PNG a WebP.';
         }
         return null;
     }
 
     /** Uloží súbor s náhodným názvom a vráti cestu (napr. covers/abc.jpg) alebo null pri chybe. */
-    public static function store(UploadedFile $file): ?string
+    public static function store(UploadedFile $file, string $subdir = self::SUBDIR): ?string
     {
         $mime = self::detectMime($file->getFileTempPath());
         if ($mime === null) {
             return null;
         }
 
-        $dir = self::directory();
+        $dir = self::directory($subdir);
         if (!is_dir($dir) && !mkdir($dir, 0775, true) && !is_dir($dir)) {
             return null;
         }
 
         $name = bin2hex(random_bytes(16)) . '.' . self::TYPES[$mime];
-        return $file->store($dir . $name) ? self::SUBDIR . '/' . $name : null;
+        return $file->store($dir . $name) ? $subdir. '/' . $name : null;
     }
 
     /** Zmaže súbor obálky z disku (ak existuje). */
@@ -66,9 +66,9 @@ class CoverStorage
         return $mime;
     }
 
-    private static function directory(): string
+    private static function directory(string $subdir): string
     {
         return dirname(__DIR__, 2) . DIRECTORY_SEPARATOR . 'public' . DIRECTORY_SEPARATOR
-            . Configuration::UPLOAD_DIR . self::SUBDIR . DIRECTORY_SEPARATOR;
+            . Configuration::UPLOAD_DIR . $subdir . DIRECTORY_SEPARATOR;
     }
 }

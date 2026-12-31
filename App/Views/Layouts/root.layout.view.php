@@ -40,9 +40,10 @@ use App\Auth\Role;
             <details class="user-menu">
                 <summary><?= e($user->getName()) ?></summary>
                 <div class="user-menu-list">
+                    <a href="<?= $link->url('profile.index') ?>">Profil</a>
                     <a href="<?= $link->url('diary.index') ?>">Môj denník</a>
                     <a href="<?= $link->url('suggestion.index') ?>">Moje návrhy kníh</a>
-                    <a href="<?= $link->url('statistics.index') ?>">Štatistika</a>
+
                     <?php if (Role::atLeast($user, Role::MODERATOR)) { ?>
                         <a href="<?= $link->url('suggestion.pending') ?>">Návrhy na schválenie</a>
                     <?php } ?>
@@ -53,6 +54,7 @@ use App\Auth\Role;
                     <?php if (Role::atLeast($user, Role::ADMIN)) { ?>
                         <a href="<?= $link->url('admin.index') ?>">Administrácia</a>
                     <?php } ?>
+                    <a href="<?= $link->url('statistics.index') ?>">Štatistika</a>
                     <a href="<?= $link->url('auth.logout') ?>">Odhlásiť</a>
                 </div>
             </details>
