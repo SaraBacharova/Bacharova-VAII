@@ -75,3 +75,17 @@ INSERT INTO `comments` (`bookId`, `userId`, `text`, `createdAt`)
 VALUES ((SELECT `id` FROM `books` WHERE `title` = '1984'), (SELECT `id` FROM `users` WHERE `email` = 'citatel@test.sk'), 'Odporúčam každému, kto ešte nečítal. Aktuálne aj dnes.', NOW()),
        ((SELECT `id` FROM `books` WHERE `title` = '1984'), (SELECT `id` FROM `users` WHERE `email` = 'moderator@test.sk'), 'Súhlasím, klasika, ktorá sa dá čítať opakovane.', NOW()),
        ((SELECT `id` FROM `books` WHERE `title` = 'The Hobbit'), (SELECT `id` FROM `users` WHERE `email` = 'citatel@test.sk'), 'Skvelý úvod do sveta Tolkiena.', NOW());
+
+
+-- Ukážkové dáta: obálky kníh (súbory sú v public/uploads/covers)
+UPDATE `books` SET `coverPath` = 'covers/a786106730c5a97f23c7ea5ca87e2b6f.jpg' WHERE `title` = 'A Good Girl''s Guide to Murder';
+UPDATE `books` SET `coverPath` = 'covers/51c85c27b9f4d4b9cce46797b9c1cca0.jpg' WHERE `title` = 'Good Girl, Bad Blood';
+UPDATE `books` SET `coverPath` = 'covers/215929051b80b589d059ee593cf18c14.jpg' WHERE `title` = 'As Good As Dead';
+UPDATE `books` SET `coverPath` = 'covers/9d8f0ef06d4fa7285d90e0394d7bd58d.webp' WHERE `title` = 'Murder on the Orient Express';
+UPDATE `books` SET `coverPath` = 'covers/a4a106dab1b76a929300d5e4b04a6933.jpg' WHERE `title` = 'And Then There Were None';
+UPDATE `books` SET `coverPath` = 'covers/41d96bd142d60451a15f4b7b7707e942.webp' WHERE `title` = '1984';
+UPDATE `books` SET `coverPath` = 'covers/29cb75c67610fdf6a822ebc9d717a493.jpg' WHERE `title` = 'Animal Farm';
+UPDATE `books` SET `coverPath` = 'covers/26ea18476e788ed3e05a75ad1d4aaa23.webp' WHERE `title` = 'Harry Potter and the Philosopher''s Stone';
+UPDATE `books` SET `coverPath` = 'covers/eb5f57993aa65907a65fceb02de473c8.jpg' WHERE `title` = 'Harry Potter and the Chamber of Secrets';
+UPDATE `books` SET `coverPath` = 'covers/a7d1920cfc9b2fb77738efac09519fe4.jpg' WHERE `title` = 'The Hobbit';
+UPDATE `books` SET `coverPath` = 'covers/f7bfc99bbb8dbebaef89913fb289deb0.jpg' WHERE `title` = 'The Martian';
