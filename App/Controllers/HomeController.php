@@ -2,6 +2,7 @@
 
 namespace App\Controllers;
 
+use App\Models\Book;
 use Framework\Core\BaseController;
 use Framework\Http\Request;
 use Framework\Http\Responses\Response;
@@ -39,7 +40,17 @@ class HomeController extends BaseController
      */
     public function index(Request $request): Response
     {
-        return $this->html();
+        $average = '(SELECT AVG(`rating`) FROM `diaryEntries` WHERE `diaryEntries`.`bookId` = `books`.`id`)';
+
+        return $this->html([
+            'newest' => Book::getAll('`status` = ?', ['approved'], '`id` desc', 4),
+            'topRated' => Book::getAll(
+                "`status` = ? AND $average IS NOT NULL",
+                ['approved'],
+                "$average desc, `title`",
+                4
+            ),
+        ]);
     }
 
     /**
