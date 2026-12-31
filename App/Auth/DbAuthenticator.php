@@ -17,7 +17,7 @@ class DbAuthenticator extends SessionAuthenticator
         $user = User::getAll('`email` = ?', [$username], limit: 1)[0] ?? null;
 
         $passwordOk = password_verify($password, $user?->getPasswordHash() ?? self::DUMMY_HASH);
-        if ($user === null || !$passwordOk) {
+        if ($user === null || !$passwordOk || $user->getIsBlocked()) {
             return null;
         }
 
@@ -39,7 +39,7 @@ class DbAuthenticator extends SessionAuthenticator
     {
         $identity = parent::getUser()->getIdentity();
         $user = $identity instanceof AppIdentity ? User::getOne($identity->getId()) : null;
-        if ($user === null) {
+        if ($user === null || $user->getIsBlocked()) {
             return new AppUser(null);
         }
         return new AppUser(new AppIdentity($user->getId(), $user->getName(), $user->getEmail(), $user->getRole()));

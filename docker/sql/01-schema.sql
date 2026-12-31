@@ -13,6 +13,7 @@ CREATE TABLE `users`
     `passwordHash` VARCHAR(255)                          NOT NULL,
     `role`         ENUM ('reader', 'moderator', 'admin') NOT NULL DEFAULT 'reader',
     `avatarPath`   VARCHAR(255)                          NULL,
+    `isBlocked`    TINYINT(1)                            NOT NULL DEFAULT 0,
     `createdAt`    DATETIME                              NOT NULL
 ) DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_unicode_ci;
 

@@ -34,7 +34,7 @@ class AuthController extends BaseController
             if ($this->app->getAuthenticator()->login($email, $password)) {
                 return $this->redirect($this->url('home.index'));
             }
-            $message = 'Nesprávny e-mail alebo heslo.';
+            $message = 'Nesprávny e-mail alebo heslo, prípadne je účet zablokovaný.';
         }
 
         return $this->html(compact('message', 'email'));

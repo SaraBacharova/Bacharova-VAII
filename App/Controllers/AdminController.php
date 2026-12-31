@@ -71,4 +71,12 @@ class AdminController extends BaseController
         }
         return $target;
     }
+
+    public function toggleBlock(Request $request): Response
+    {
+        $target = $this->getOtherUser($request);
+        $target->setIsBlocked(!$target->getIsBlocked());
+        $target->save();
+        return $this->redirect($this->url('admin.index'));
+    }
 }

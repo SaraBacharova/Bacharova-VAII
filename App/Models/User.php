@@ -15,6 +15,7 @@ class User extends Model
     protected ?string $role = null;
     protected ?string $avatarPath = null;
     protected ?string $createdAt = null;
+    protected ?int $isBlocked = 0;
 
     public function getId(): ?int { return $this->id; }
     public function getName(): ?string { return $this->name; }
@@ -29,4 +30,6 @@ class User extends Model
     public function setAvatarPath(?string $avatarPath): void { $this->avatarPath = $avatarPath; }
     public function getCreatedAt(): ?string { return $this->createdAt; }
     public function setCreatedAt(string $createdAt): void { $this->createdAt = $createdAt; }
+    public function getIsBlocked(): bool { return (bool)$this->isBlocked; }
+    public function setIsBlocked(bool $isBlocked): void { $this->isBlocked = (int)$isBlocked; }
 }

@@ -46,6 +46,10 @@
                             <button type="submit" class="btn">Zmazať</button>
                         </form>
                     <?php } ?>
+                    <form method="post" action="<?= $link->url('admin.toggleBlock') ?>">
+                        <input type="hidden" name="id" value="<?= $row->getId() ?>">
+                        <button type="submit" class="btn"><?= $row->getIsBlocked() ? 'Odblokovať' : 'Zablokovať' ?></button>
+                    </form>
                 </td>
             </tr>
         <?php } ?>
