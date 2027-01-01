@@ -48,55 +48,48 @@ Admin:
     zablokuje alebo zmaže používateľa,
     zobrazí základné štatistiky aplikácie (počet používateľov, kníh, komentárov).
 
-## Plánované entity
-users 
-    účel: uchováva údaje o všetkých registrovaných osobách. 
-    atribúty: id, name, email (UNIQUE), password_hash, role, avatar_path, created_at. vzťahy: users 1:N diary_entries, 
-            users 1:N comments, 
-            users 1:N books (navrhnuté knihy)
+## Entity
+users
+účel: uchováva údaje o všetkých registrovaných osobách.
+atribúty: id, name, email (UNIQUE), passwordHash, role, avatarPath, isBlocked, createdAt.
+vzťahy: users 1:N diaryEntries, users 1:N comments, users 1:N books (navrhnuté knihy)
 
 authors
-    účel: autori kníh v katalógu. 
-    atribúty: id, name, bio.
-    vzťahy: authors 1:N books
+účel: autori kníh v katalógu.
+atribúty: id, name, bio.
+vzťahy: authors 1:N books
 
 genres
-    účel: zaradenie kníh do žánrov. 
-    atribúty: id, name (UNIQUE). 
-    vzťahy: books M:N genres (cez book_genres).
+účel: zaradenie kníh do žánrov.
+atribúty: id, name (UNIQUE).
+vzťahy: books M:N genres (cez bookGenres)
 
-books 
-    účel: centrálna entita katalógu. 
-    atribúty: id, title, author_id, description, year, pages, cover_path, status, created_by, created_at. 
-    vzťahy: authors 1:N books, 
-            books M:N genres, 
-            books 1:N comments, 
-            books 1:N diary_entries, 
-            users 1:N books
+books
+účel: centrálna entita katalógu.
+atribúty: id, title, authorId, suggestedAuthor, year, pages, description, coverPath, status, createdBy.
+vzťahy: authors 1:N books, books M:N genres, books 1:N comments, books 1:N diaryEntries, users 1:N books
 
-book_genres (asociačná tabuľka) 
-    účel: realizuje vzťah M:N medzi knihami a žánrami. 
-    atribúty: book_id, genre_id (PFK).
+bookGenres (asociačná tabuľka)
+účel: realizuje vzťah M:N medzi knihami a žánrami.
+atribúty: bookId, genreId (PFK).
 
-diary_entries 
-    účel: osobný záznam používateľa o knihe.
-    atribúty: id, user_id, book_id, status, rating, private_note, started_at, finished_at. Dvojica user_id + book_id je UNIQUE. 
-    vzťahy: users 1:N diary_entries, 
-            books 1:N diary_entries
+diaryEntries
+účel: osobný záznam používateľa o knihe.
+atribúty: id, userId, bookId, status, rating, privateNote, startedAt, finishedAt. Dvojica userId + bookId je UNIQUE.
+vzťahy: users 1:N diaryEntries, books 1:N diaryEntries
 
-comments 
-    účel: verejné komentáre pod knihami. 
-    atribúty: id, book_id, user_id, text, created_at. 
-    vzťahy: books 1:N comments, 
-            users 1:N comments
+comments
+účel: verejné komentáre pod knihami.
+atribúty: id, bookId, userId, text, createdAt.
+vzťahy: books 1:N comments, users 1:N comments
 
 ## Vzťahy medzi entitami
-authors 1:N books: jeden autor má viac kníh
-books M:N genres: realizované cez asociačnú tabuľku book_genres
-users M:N books (denník): realizované cez diary_entries
-books 1:N comments: jedna kniha má viac komentárov
-users 1:N comments: jeden používateľ napíše viac komentárov
-users 1:N books (navrhol): jeden používateľ navrhne viac kníh
+- authors 1:N books: jeden autor má viac kníh
+- books M:N genres: realizované cez asociačnú tabuľku bookGenres
+- users M:N books (denník): realizované cez diaryEntries
+- books 1:N comments: jedna kniha má viac komentárov
+- users 1:N comments: jeden používateľ napíše viac komentárov
+- users 1:N books (navrhol): jeden používateľ navrhne viac kníh
 
 ## Hlavné stránky aplikácie
 Domovská stránka: predstavenie aplikácie, najnovšie a najlepšie hodnotené knihy, vyhľadávanie.
@@ -127,6 +120,30 @@ Rozširujúce funkcie
 - grafy v štatistike (podľa žánrov a mesiacov),
 - profil používateľa s avatarom a zmenou hesla,
 - tmavý režim.
+
+## Spustenie projektu
+Potrebný je Docker Desktop.
+
+```
+git clone https://github.com/SaraBacharova/Bacharova-VAII.git
+cd Bacharova-VAII/docker
+docker compose up -d
+```
+
+- Aplikácia: http://localhost
+- Adminer (správa databázy): http://localhost:8080 (prihlasovacie údaje sú v `docker/.env`, server `db`)
+
+Pri prvom spustení sa automaticky vytvorí databáza a naimportujú ukážkové dáta zo `docker/sql`.
+
+Databázu je možné obnoviť do pôvodného stavu príkazmi:
+
+```
+docker compose down -v
+docker compose up -d
+```
+
+## Použité technológie
+PHP (framework Vaiicko), MariaDB, HTML, CSS, JavaScript (AJAX), Docker.
 
 ## Testovacie účty
 | Rola | E-mail | Heslo |
