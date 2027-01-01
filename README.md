@@ -92,14 +92,14 @@ vzťahy: books 1:N comments, users 1:N comments
 - users 1:N books (navrhol): jeden používateľ navrhne viac kníh
 
 ## Hlavné stránky aplikácie
-Domovská stránka: predstavenie aplikácie, najnovšie a najlepšie hodnotené knihy, vyhľadávanie.
-Registrácia a prihlásenie: vytvorenie účtu a autentifikácia.
-Katalóg kníh: zoznam schválených kníh s filtrovaním podľa žánru a autora, vyhľadávaním a stránkovaním, formulár na návrh novej knihy vrátane uploadu obálky.
-Detail knihy: obálka, popis, autor, žánre, priemerné hodnotenie, komentáre, tlačidlo na pridanie do denníka.
-Môj denník: knihy rozdelené do zoznamov (chcem čítať / čítam / prečítané), zmena stavu, hodnotenie a súkromná poznámka.
-Štatistika čítania: počet prečítaných kníh, rozdelenie podľa rokov a žánrov.
-Správa katalógu (moderátor): schvaľovanie návrhov kníh, správa kníh, autorov a žánrov, moderovanie komentárov.
-Administrátorský panel (admin): správa používateľov a rolí, základné štatistiky aplikácie.
+- Domovská stránka: predstavenie aplikácie, najnovšie a najlepšie hodnotené knihy, vyhľadávanie.
+- Registrácia a prihlásenie: vytvorenie účtu a autentifikácia.
+- Katalóg kníh: zoznam schválených kníh s filtrovaním podľa žánru a autora, vyhľadávaním a stránkovaním, formulár na návrh novej knihy vrátane uploadu obálky.
+- Detail knihy: obálka, popis, autor, žánre, priemerné hodnotenie, komentáre, tlačidlo na pridanie do denníka.
+- Môj denník: knihy rozdelené do zoznamov (chcem čítať / čítam / prečítané), zmena stavu, hodnotenie a súkromná poznámka.
+- Štatistika čítania: počet prečítaných kníh, rozdelenie podľa rokov a žánrov.
+- Správa katalógu (moderátor): schvaľovanie návrhov kníh, správa kníh, autorov a žánrov, moderovanie komentárov.
+- Administrátorský panel (admin): správa používateľov a rolí, základné štatistiky aplikácie.
 
 ## Rozdelenie funkcionality
 Základné funkcie:
