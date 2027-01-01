@@ -342,16 +342,62 @@ td.actions form {
 
     /* karta: kompaktné rozloženie */
     .book {
-        grid-template-columns: auto 1fr auto;
         grid-template-areas:
-            "cover  info    info"
-            "state  rating  button"
-            "note   note    note";
+            "cover   info    info"
+            "rating  rating  rating"
+            "state   state   button"
+            "note    note    note";
     }
 
     .book select,
     .book button {
         justify-self: auto;
+    }
+
+    .rating {
+        white-space: nowrap;
+    }
+
+    /* katalóg na mobile: každý riadok tabuľky ako karta */
+    .table-wrap:has(#book-list) table,
+    .table-wrap:has(#book-list) tbody,
+    #book-list tr,
+    #book-list td {
+        display: block;
+    }
+
+    .table-wrap:has(#book-list) thead {
+        display: none;
+    }
+
+    #book-list tr {
+        margin-bottom: 12px;
+        padding: 12px;
+        border: 2px solid #cbbfd6;
+        background: #faf8fc;
+    }
+
+    #book-list td {
+        padding: 2px 0;
+        border: none;
+        overflow-wrap: anywhere;
+    }
+
+    #book-list td:nth-child(1) {
+        font-size: 1.2rem;
+        font-weight: bold;
+    }
+
+    #book-list td:nth-child(3)::before {
+        content: "Rok: ";
+    }
+
+    #book-list td:nth-child(4)::before {
+        content: "Strán: ";
+    }
+
+    #book-list td.actions {
+        margin-top: 8px;
     }
 }
 
