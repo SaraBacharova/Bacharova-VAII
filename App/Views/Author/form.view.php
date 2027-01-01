@@ -21,7 +21,7 @@
     <input type="text" id="name" name="name" maxlength="150" required value="<?= e($author->getName()) ?>">
 
     <label for="bio">Biografia</label>
-    <textarea id="bio" name="bio" rows="5"><?= e($author->getBio()) ?></textarea>
+    <textarea id="bio" name="bio" rows="5" maxlength="5000"><?= e($author->getBio()) ?></textarea>
 
     <div class="form-buttons">
         <button type="submit" class="btn">Uložiť</button>

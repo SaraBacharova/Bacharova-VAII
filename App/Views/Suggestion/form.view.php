@@ -43,10 +43,10 @@
     <input type="number" id="year" name="year" min="1" max="<?= date('Y') ?>" required value="<?= $book->getYear() ?>">
 
     <label for="pages">Počet strán</label>
-    <input type="number" id="pages" name="pages" min="1" required value="<?= $book->getPages() ?>">
+    <input type="number" id="pages" name="pages" min="1" max="20000" required value="<?= $book->getPages() ?>">
 
     <label for="description">Popis</label>
-    <textarea id="description" name="description" rows="5"><?= e($book->getDescription()) ?></textarea>
+    <textarea id="description" name="description" rows="5" maxlength="5000"><?= e($book->getDescription()) ?></textarea>
 
     <fieldset class="genre-box">
         <legend>Žánre</legend>

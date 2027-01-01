@@ -110,6 +110,11 @@ class AuthorController extends BaseController
         } elseif (mb_strlen($author->getName()) > 150) {
             $errors[] = 'Meno autora môže mať najviac 150 znakov.';
         }
+
+        if (mb_strlen($author->getBio() ?? '') > 5000) {
+            $errors[] = 'Biografia môže mať najviac 5000 znakov.';
+        }
+
         return $errors;
     }
 }

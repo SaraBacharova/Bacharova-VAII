@@ -56,7 +56,7 @@
                     <?php } ?>
                 </p>
 
-                <textarea placeholder="Súkromná poznámka..." aria-label="Súkromná poznámka"><?= e($entry->getPrivateNote() ?? '') ?></textarea>
+                <textarea maxlength="2000" placeholder="Súkromná poznámka..." aria-label="Súkromná poznámka"><?= e($entry->getPrivateNote() ?? '') ?></textarea>
 
                 <button type="button" class="btn remove-entry">Odstrániť</button>
             </article>

@@ -210,6 +210,14 @@ class Book extends Model
         if ($this->getPages() === null || $this->getPages() < 1) {
             $errors[] = 'Počet strán musí byť kladné celé číslo.';
         }
+
+        if ($this->getPages() !== null && $this->getPages() > 20000) {
+            $errors[] = 'Počet strán môže byť najviac 20000.';
+        }
+        if (mb_strlen($this->getDescription() ?? '') > 5000) {
+            $errors[] = 'Popis môže mať najviac 5000 znakov.';
+        }
+
         return $errors;
     }
 }

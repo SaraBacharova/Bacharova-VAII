@@ -77,5 +77,6 @@ use App\Auth\Role;
 <script src="<?= $link->asset('js/comments.js') ?>"></script>
 <script src="<?= $link->asset('js/cover-upload.js') ?>"></script>
 <script src="<?= $link->asset('js/suggestion-form.js') ?>"></script>
+<script src="<?= $link->asset('js/password-check.js') ?>"></script>
 </body>
 </html>
