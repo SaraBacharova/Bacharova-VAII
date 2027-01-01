@@ -54,7 +54,12 @@ document.addEventListener('DOMContentLoaded', () => {
         button.className = 'btn comment-delete';
         button.textContent = 'Zmazať';
 
-        article.append(meta, text, button);
+        const edit = document.createElement('button');
+        edit.type = 'button';
+        edit.className = 'btn comment-edit';
+        edit.textContent = 'Upraviť';
+
+        article.append(meta, text, edit, ' ', button);
         return article;
     }
 
@@ -104,6 +109,44 @@ document.addEventListener('DOMContentLoaded', () => {
         } catch (error) {
             console.error(error);
             alert('Komentár sa nepodarilo zmazať.');
+        }
+    });
+
+    /** Úprava komentára: text sa dočasne nahradí poľom, druhý klik uloží. */
+    list.addEventListener('click', async (event) => {
+        const button = event.target.closest('.comment-edit');
+        if (!button) return;
+
+        const article = button.closest('.comment');
+        const text = article.querySelector('.comment-text');
+        let textarea = article.querySelector('textarea');
+
+        if (!textarea) {
+            textarea = document.createElement('textarea');
+            textarea.rows = 3;
+            textarea.maxLength = MAX_LENGTH;
+            textarea.value = text.textContent;
+            textarea.style.width = '100%';
+            text.after(textarea);
+            text.hidden = true;
+            button.textContent = 'Uložiť';
+            textarea.focus();
+            return;
+        }
+
+        try {
+            const data = await api.post(section.dataset.updateUrl, {id: article.dataset.commentId, text: textarea.value});
+            if (!data.ok) {
+                alert(data.error);
+                return;
+            }
+            text.textContent = data.text;
+            text.hidden = false;
+            textarea.remove();
+            button.textContent = 'Upraviť';
+        } catch (error) {
+            console.error(error);
+            alert('Komentár sa nepodarilo upraviť.');
         }
     });
 });

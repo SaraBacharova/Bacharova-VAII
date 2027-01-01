@@ -67,7 +67,8 @@ $statusLabels = ['want' => 'Chcem čítať', 'reading' => 'Čítam', 'read' => '
 <section class="comments"
          data-book-id="<?= $book->getId() ?>"
          data-add-url="<?= $link->url('comment.add') ?>"
-         data-delete-url="<?= $link->url('comment.delete') ?>">
+         data-delete-url="<?= $link->url('comment.delete') ?>"
+         data-update-url="<?= $link->url('comment.update') ?>">
     <h2>Komentáre (<span class="comment-count"><?= count($comments) ?></span>)</h2>
 
     <?php if ($loggedIn) { ?>
@@ -93,6 +94,9 @@ $statusLabels = ['want' => 'Chcem čítať', 'reading' => 'Čítam', 'read' => '
                     · <?= e(date('d.m.Y H:i', strtotime($comment->getCreatedAt()))) ?>
                 </p>
                 <p class="comment-text"><?= e($comment->getText()) ?></p>
+                <?php if ((int)$comment->getUserId() === (int)$currentUserId) { ?>
+                    <button type="button" class="btn comment-edit">Upraviť</button>
+                <?php } ?>
                 <?php if ($canDelete) { ?>
                     <button type="button" class="btn comment-delete">Zmazať</button>
                 <?php } ?>

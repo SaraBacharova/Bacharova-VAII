@@ -68,6 +68,32 @@ class CommentController extends BaseController
         ]);
     }
 
+    /** Úprava vlastného komentára (len POST), vráti JSON. */
+    public function update(Request $request): Response
+    {
+        if (!$request->isPost()) {
+            throw new HttpException(405);
+        }
+
+        $comment = Comment::getOne((int)$request->post('id'));
+        if ($comment === null) {
+            throw new HttpException(404);
+        }
+        if ((int)$comment->getUserId() !== (int)$this->user->getIdentity()->getId()) {
+            throw new HttpException(403);
+        }
+
+        $text = $request->post('text');
+        $text = is_string($text) ? trim($text) : '';
+        if ($text === '' || mb_strlen($text) > self::MAX_LENGTH) {
+            return $this->json(['ok' => false, 'error' => 'Komentár musí mať 1 až ' . self::MAX_LENGTH . ' znakov.']);
+        }
+
+        $comment->setText($text);
+        $comment->save();
+        return $this->json(['ok' => true, 'text' => $text]);
+    }
+
     /** Zmazanie komentára: vlastný smie zmazať autor, ľubovoľný moderátor a admin. */
     public function delete(Request $request): Response
     {
