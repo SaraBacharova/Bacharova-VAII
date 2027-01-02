@@ -1,3 +1,4 @@
+-- Vytvorené s pomocou AI
 CREATE TABLE `authors`
 (
     `id`   INT AUTO_INCREMENT PRIMARY KEY,

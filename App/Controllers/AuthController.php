@@ -1,5 +1,7 @@
 <?php
 
+// Vytvorené s pomocou AI
+
 namespace App\Controllers;
 
 use App\Auth\Role;

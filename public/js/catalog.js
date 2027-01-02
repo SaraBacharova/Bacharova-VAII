@@ -1,3 +1,4 @@
+// Vytvorené s pomocou AI
 /**
  * Dynamický katalóg kníh: živé vyhľadávanie, filtrovanie podľa autora a žánru, triedenie
  * a stránkovanie bez načítania stránky. Dáta berie z BookController::search() ako JSON.

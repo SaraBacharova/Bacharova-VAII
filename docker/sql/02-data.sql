@@ -1,3 +1,4 @@
+-- Vytvorené s pomocou AI
 -- Ukážkové dáta: autori
 INSERT INTO `authors` (`name`, `bio`)
 VALUES ('Holly Jackson', 'Britská autorka young adult detektívok.'),
