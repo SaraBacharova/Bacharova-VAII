@@ -89,7 +89,8 @@
                 <?php if ($canManage) { ?>
                     <td class="actions">
                         <a href="<?= $link->url('book.edit', ['id' => $book->getId()]) ?>" class="btn">Upraviť</a>
-                        <form method="post" action="<?= $link->url('book.delete') ?>">
+                        <form method="post" action="<?= $link->url('book.delete') ?>"
+                              onsubmit="return confirm('Naozaj zmazať knihu?');">
                             <input type="hidden" name="id" value="<?= $book->getId() ?>">
                             <button type="submit" class="btn">Zmazať</button>
                         </form>

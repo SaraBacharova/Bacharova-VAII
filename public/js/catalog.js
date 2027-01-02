@@ -76,6 +76,9 @@ class CatalogView {
         const form = document.createElement('form');
         form.method = 'post';
         form.action = this.deleteUrl;
+        form.addEventListener('submit', event => {
+            if (!confirm('Naozaj zmazať knihu?')) event.preventDefault();
+        });
         form.innerHTML = '<input type="hidden" name="id"><button type="submit" class="btn">Zmazať</button>';
         form.querySelector('[name=id]').value = book.id;
 

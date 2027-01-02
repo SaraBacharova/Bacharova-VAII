@@ -39,7 +39,8 @@
                     <td><?= $bookCounts[$author->getId()] ?></td>
                     <td class="actions">
                         <a href="<?= $link->url('author.edit', ['id' => $author->getId()]) ?>" class="btn">Upraviť</a>
-                        <form method="post" action="<?= $link->url('author.delete') ?>">
+                        <form method="post" action="<?= $link->url('author.delete') ?>"
+                              onsubmit="return confirm('Naozaj zmazať autora?');">
                             <input type="hidden" name="id" value="<?= $author->getId() ?>">
                             <button type="submit" class="btn">Zmazať</button>
                         </form>
