@@ -401,6 +401,7 @@ td.actions form {
     }
 }
 
+/* Zvyšok vytvorený s pomocou AI */
 .login { display: flex; align-items: center; gap: 16px; }
 .user-menu { position: relative; }
 .user-menu summary { color: white; cursor: pointer; }

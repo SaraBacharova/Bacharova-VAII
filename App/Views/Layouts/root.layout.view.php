@@ -1,4 +1,6 @@
 <?php
+// Vytvorené s pomocou AI
+
 use App\Auth\Role;
 
 /** @var string $contentHTML */

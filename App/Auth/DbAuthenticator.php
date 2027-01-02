@@ -17,6 +17,7 @@ class DbAuthenticator extends SessionAuthenticator
         $user = User::getAll('`email` = ?', [$username], limit: 1)[0] ?? null;
 
         $passwordOk = password_verify($password, $user?->getPasswordHash() ?? self::DUMMY_HASH);
+        // Vytvorené s pomocou AI
         if ($user === null || !$passwordOk || $user->getIsBlocked()) {
             return null;
         }
@@ -34,6 +35,7 @@ class DbAuthenticator extends SessionAuthenticator
         return $success;
     }
 
+    // Vytvorené s pomocou AI
     /** Údaje prihláseného berieme pri každej požiadavke z databázy. */
     public function getUser(): AppUser
     {

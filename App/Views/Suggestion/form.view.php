@@ -1,4 +1,5 @@
 <?php
+// Vytvorené s pomocou AI
 
 /** @var \App\Models\Book $book */
 /** @var \App\Models\Author[] $authors */

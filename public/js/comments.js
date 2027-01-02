@@ -1,3 +1,4 @@
+// Vytvorené s pomocou AI
 /** Volania servera pre komentáre (POST). */
 class CommentApi {
     async post(url, data) {

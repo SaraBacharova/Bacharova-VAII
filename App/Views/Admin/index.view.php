@@ -1,4 +1,5 @@
 <?php
+// Vytvorené s pomocou AI
 
 /** @var \App\Models\User[] $users */
 /** @var array $roles */
@@ -8,6 +9,7 @@
 /** @var \Framework\Support\LinkGenerator $link */
 /** @var \Framework\Auth\AppUser $user */
 ?>
+
 <h1>Administrácia</h1>
 
 <p>Používatelia: <strong><?= $userCount ?></strong> |

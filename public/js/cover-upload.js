@@ -1,3 +1,4 @@
+// Vytvorené s pomocou AI
 document.addEventListener('DOMContentLoaded', () => {
     const input = document.getElementById('cover');
     const errorBox = document.getElementById('cover-error');

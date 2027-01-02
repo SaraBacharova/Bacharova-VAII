@@ -1,4 +1,5 @@
 <?php
+// Vytvorené s pomocou AI
 
 /** @var \App\Models\Genre[] $genres */
 /** @var array $bookCounts */

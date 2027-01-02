@@ -1,3 +1,4 @@
+// Vytvorené s pomocou AI
 document.addEventListener('DOMContentLoaded', () => {
     const repeat = document.querySelector('#passwordRepeat, #repeatPassword');
     const password = document.querySelector('#password, #newPassword');

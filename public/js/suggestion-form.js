@@ -1,3 +1,4 @@
+// Vytvorené s pomocou AI
 document.addEventListener('DOMContentLoaded', () => {
     const select = document.getElementById('authorId');
     const box = document.getElementById('new-author-box');

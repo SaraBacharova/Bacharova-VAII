@@ -1,5 +1,7 @@
 <?php
 
+// Vytvorené s pomocou AI
+
 namespace App\Helpers;
 
 use App\Configuration;
@@ -50,7 +52,8 @@ class CoverStorage
         if ($path === null || $path === '') {
             return;
         }
-        $full = self::directory() . basename($path); // basename bráni úniku z priečinka
+        $subdir = dirname($path) === 'avatars' ? 'avatars' : self::SUBDIR;
+        $full = self::directory($subdir) . basename($path); // basename bráni úniku z priečinka
         if (is_file($full)) {
             unlink($full);
         }
